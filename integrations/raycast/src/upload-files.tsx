@@ -30,7 +30,7 @@ export default function Command() {
 
   async function handleSubmit(values: FormValues) {
     const regularFiles = (values.files || []).filter(
-      (p) => fs.existsSync(p) && fs.statSync(p).isFile()
+      (p) => fs.existsSync(p) && fs.statSync(p).isFile(),
     );
     if (regularFiles.length === 0) {
       await showToast({
@@ -54,13 +54,17 @@ export default function Command() {
         scriptPath: prefs.scriptPath,
         shortcutName: values.shortcutName || prefs.shortcutName,
       });
-      const output = formatUploadedLinks(regularFiles, urls, values.copyFormat || "url");
+      const output = formatUploadedLinks(
+        regularFiles,
+        urls,
+        values.copyFormat || "url",
+      );
       await Clipboard.copy(output);
       toast.hide();
       await showHUD(
         urls.length === 1
           ? "Uploaded 1 file — link copied"
-          : `Uploaded ${urls.length} files — links copied`
+          : `Uploaded ${urls.length} files — links copied`,
       );
       await popToRoot();
     } catch (err) {
@@ -77,7 +81,7 @@ export default function Command() {
       isLoading={isLoading}
       actions={
         <ActionPanel>
-          <Action.SubmitForm title="Upload with uPic" onSubmit={handleSubmit} />
+          <Action.SubmitForm title="Upload with UPic" onSubmit={handleSubmit} />
         </ActionPanel>
       }
     >

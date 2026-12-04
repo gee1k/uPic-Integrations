@@ -4,7 +4,7 @@
   <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-**[uPic](https://upic.svend.cc)** 的官方 Obsidian 桌面端插件（macOS）。
+**[uPic](https://upic.svend.cc)** 的官方 Obsidian 桌面端插件（macOS），支持粘贴、拖入及批量上传笔记图片到你的自有云存储。
 
 ## 核心功能
 
@@ -22,20 +22,29 @@
 
 ## 安装方式
 
-### 从 GitHub Release 安装
+### 方式一：Obsidian 社区插件市场（推荐）
 
-1. 前往 [Releases](https://github.com/gee1k/uPic-Integrations/releases) 下载最新的 `uPic-obsidian.zip`。
-2. 解压至你的笔记库插件目录：`<你的笔记库>/.obsidian/plugins/upic/`（确保目录内直接包含 `manifest.json`、`main.js`、`styles.css`）。
-3. 打开 **Obsidian → 设置 → 第三方插件**，刷新列表并启用 **uPic**。
-4. 进入 **设置 → uPic** 点击 **「测试上传」** 确认畅通。
+1. 打开 **Obsidian → 设置 → 第三方插件 → 社区插件市场 → 浏览**。
+2. 搜索 **`uPic`**，点击 **安装** 并 **启用**。
+3. 进入 **设置 → uPic** 点击 **「测试上传」** 验证畅通。
 
-### 从源码构建
+### 方式二：通过 BRAT 抢先安装
 
-```sh
-cd integrations/obsidian
-npm install
-npm test
-npm run build
-```
+1. 在 Obsidian 中安装社区插件 **BRAT**。
+2. 点击 **Add Beta plugin**，输入 `gee1k/obsidian-upic`。
+3. 在 **第三方插件** 中启用 **uPic**。
 
-将生成的 `manifest.json`、`main.js`、`styles.css` 复制到 `<你的笔记库>/.obsidian/plugins/upic/` 即可。
+### 方式三：手动下载安装
+
+1. 前往 [Releases](https://github.com/gee1k/obsidian-upic/releases/latest) 下载 `manifest.json`、`main.js`、`styles.css`。
+2. 放入 `<你的笔记库>/.obsidian/plugins/upic/` 目录中。
+3. 在 Obsidian 第三方插件页刷新并启用 **uPic**。
+
+## 相关仓库
+
+- Obsidian 官方插件分发仓：[gee1k/obsidian-upic](https://github.com/gee1k/obsidian-upic)
+- uPic 全生态集成主仓库（Obsidian / Raycast / Alfred）：[gee1k/uPic-Integrations](https://github.com/gee1k/uPic-Integrations)
+
+## 开源协议
+
+[MIT](LICENSE)

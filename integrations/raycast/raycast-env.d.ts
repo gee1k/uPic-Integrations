@@ -1,0 +1,47 @@
+/// <reference types="@raycast/api">
+
+/* 🚧 🚧 🚧
+ * This file is auto-generated from the extension's manifest.
+ * Do not modify manually. Instead, update the `package.json` file.
+ * 🚧 🚧 🚧 */
+
+/* eslint-disable @typescript-eslint/ban-types */
+
+type ExtensionPreferences = {
+  /** Apple Shortcut Name - Leave empty to auto-detect “Upload with uPic” or “通过 uPic 上传”. */
+  "shortcutName"?: string,
+  /** Copied Link Format - Format copied to the clipboard when uploading files. */
+  "copyFormat": "url" | "markdown",
+  /** Custom Upload Script Path - Leave empty to use /Applications/uPic.app/Contents/Resources/upic-upload.sh. */
+  "scriptPath"?: string
+}
+
+/** Preferences accessible in all the extension's commands */
+declare type Preferences = ExtensionPreferences
+
+declare namespace Preferences {
+  /** Preferences accessible in the `upload-selected-files` command */
+  export type UploadSelectedFiles = ExtensionPreferences & {}
+  /** Preferences accessible in the `upload-files` command */
+  export type UploadFiles = ExtensionPreferences & {}
+  /** Preferences accessible in the `upload-clipboard` command */
+  export type UploadClipboard = ExtensionPreferences & {}
+  /** Preferences accessible in the `screenshot-upload` command */
+  export type ScreenshotUpload = ExtensionPreferences & {}
+  /** Preferences accessible in the `rehost-url` command */
+  export type RehostUrl = ExtensionPreferences & {}
+}
+
+declare namespace Arguments {
+  /** Arguments passed to the `upload-selected-files` command */
+  export type UploadSelectedFiles = {}
+  /** Arguments passed to the `upload-files` command */
+  export type UploadFiles = {}
+  /** Arguments passed to the `upload-clipboard` command */
+  export type UploadClipboard = {}
+  /** Arguments passed to the `screenshot-upload` command */
+  export type ScreenshotUpload = {}
+  /** Arguments passed to the `rehost-url` command */
+  export type RehostUrl = {}
+}
+

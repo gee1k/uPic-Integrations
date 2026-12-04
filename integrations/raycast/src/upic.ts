@@ -6,7 +6,8 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-export const DEFAULT_SCRIPT_PATH = "/Applications/uPic.app/Contents/Resources/upic-upload.sh";
+export const DEFAULT_SCRIPT_PATH =
+  "/Applications/uPic.app/Contents/Resources/upic-upload.sh";
 
 export type CopyFormat = "url" | "markdown";
 
@@ -32,7 +33,8 @@ const IMAGE_EXTENSIONS = new Set([
   "tiff",
 ]);
 
-const SAFE_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+const SAFE_PATH =
+  "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
 
 function execEnv(): NodeJS.ProcessEnv {
   return {
@@ -53,7 +55,7 @@ export function resolveScriptPath(customPath?: string): string {
 export function buildUploadArgs(
   scriptPath: string,
   filePaths: string[],
-  shortcutName?: string
+  shortcutName?: string,
 ): string[] {
   const args: string[] = [scriptPath];
   const shortcut = shortcutName?.trim();
@@ -74,13 +76,19 @@ export function parseUploadedURLs(stdout: string): string[] {
 export function isValidHttpURL(raw: string): boolean {
   try {
     const parsed = new URL(raw.trim());
-    return (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.hostname.length > 0;
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      parsed.hostname.length > 0
+    );
   } catch {
     return false;
   }
 }
 
-export function buildRemoteURLRoute(rawUrl: string, targetName?: string): string {
+export function buildRemoteURLRoute(
+  rawUrl: string,
+  targetName?: string,
+): string {
   const trimmed = rawUrl.trim();
   if (!isValidHttpURL(trimmed)) {
     throw new Error("Please enter a valid http:// or https:// URL.");
@@ -97,7 +105,7 @@ export function buildRemoteURLRoute(rawUrl: string, targetName?: string): string
 export function formatUploadedLinks(
   filePaths: string[],
   urls: string[],
-  format: CopyFormat = "url"
+  format: CopyFormat = "url",
 ): string {
   if (format === "url") {
     return urls.join("\n");
@@ -118,13 +126,13 @@ export function formatUploadedLinks(
 
 export async function uploadFilesWithUPic(
   filePaths: string[],
-  options: { scriptPath?: string; shortcutName?: string } = {}
+  options: { scriptPath?: string; shortcutName?: string } = {},
 ): Promise<string[]> {
   if (filePaths.length === 0) return [];
   const scriptPath = resolveScriptPath(options.scriptPath);
   if (!fs.existsSync(scriptPath)) {
     throw new Error(
-      `uPic upload helper not found at ${scriptPath}. Install uPic 2.0 or set Custom Upload Script Path in extension preferences.`
+      `uPic upload helper not found at ${scriptPath}. Install uPic 2.0 or set Custom Upload Script Path in extension preferences.`,
     );
   }
 
@@ -137,12 +145,16 @@ export async function uploadFilesWithUPic(
     });
     const urls = parseUploadedURLs(stdout);
     if (urls.length !== filePaths.length) {
-      throw new Error(stderr.trim() || stdout.trim() || "uPic returned no URL.");
+      throw new Error(
+        stderr.trim() || stdout.trim() || "uPic returned no URL.",
+      );
     }
     return urls;
   } catch (err: unknown) {
     if (err && typeof err === "object" && "stderr" in err) {
-      const stderrText = String((err as { stderr?: unknown }).stderr || "").trim();
+      const stderrText = String(
+        (err as { stderr?: unknown }).stderr || "",
+      ).trim();
       if (stderrText) {
         throw new Error(stderrText);
       }

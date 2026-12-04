@@ -6,21 +6,23 @@
 
 Official Alfred 5+ (including Alfred 6) workflow for **[uPic](https://upic.svend.cc)** on macOS.
 
-## Included Triggers
+## Usage
 
-| Trigger | Action |
-| --- | --- |
-| Keyword `uc` | Upload current clipboard image, file, or URL through uPic |
-| Keyword `us` | Trigger your configured uPic screenshot capture & upload |
-| Keyword `uu <url>` | Re-host a public `http(s)://` URL to your default uPic destination |
-| File Action **Upload with uPic** | Upload one or more selected files in Finder/Alfred, copy URLs to clipboard, and post a notification |
+Upload clipboard images, files, or URLs via the `upicc` keyword. Capture a screenshot and upload via the `upics` keyword. Re-host a public HTTP/HTTPS URL via the `upicu` keyword.
+
+Upload one or more selected files in Finder via the Universal Action **Upload with uPic**. Uploaded links are copied to your clipboard automatically.
+
+All keywords (`upicc`, `upics`, `upicu`) and optional Apple Shortcut overrides can be customized in **Configure Workflow…**.
+
+## Setup
+
+- Install **uPic 2.0+** in `/Applications/uPic.app`.
+- For local file uploads (**Upload with uPic** Universal Action), add the bundled Shortcut via **uPic → Settings → Integrations**.
 
 ## Installation
 
-1. Download `uPic.alfredworkflow` from [Releases](https://github.com/gee1k/uPic-Integrations/releases).
-2. Double-click `uPic.alfredworkflow` to import into Alfred.
-3. For local file uploads (**Upload with uPic** File Action), add the bundled Shortcut in **uPic → Settings → Integrations**.
-4. Optional: Open the workflow's **Configure Workflow…** panel in Alfred to pin a custom Apple Shortcut name.
+- **Alfred Gallery** (Recommended once listed): Install **uPic** directly from [alfred.app](https://alfred.app/).
+- **Manual Install**: Download `uPic.alfredworkflow` from [GitHub Releases](https://github.com/gee1k/uPic-Integrations/releases) and double-click to import into Alfred.
 
 ## Build from Source
 

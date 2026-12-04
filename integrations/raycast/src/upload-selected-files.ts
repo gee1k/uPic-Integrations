@@ -7,7 +7,11 @@ import {
   showHUD,
   showToast,
 } from "@raycast/api";
-import { formatUploadedLinks, uploadFilesWithUPic, type UPicPreferences } from "./upic";
+import {
+  formatUploadedLinks,
+  uploadFilesWithUPic,
+  type UPicPreferences,
+} from "./upic";
 
 export default async function Command() {
   const prefs = getPreferenceValues<UPicPreferences>();
@@ -31,7 +35,8 @@ export default async function Command() {
     await showToast({
       style: Toast.Style.Failure,
       title: "No uploadable files selected",
-      message: "Folders cannot be uploaded directly. Select one or more files in Finder.",
+      message:
+        "Folders cannot be uploaded directly. Select one or more files in Finder.",
     });
     return;
   }
@@ -49,11 +54,17 @@ export default async function Command() {
       scriptPath: prefs.scriptPath,
       shortcutName: prefs.shortcutName,
     });
-    const output = formatUploadedLinks(selectedPaths, urls, prefs.copyFormat ?? "url");
+    const output = formatUploadedLinks(
+      selectedPaths,
+      urls,
+      prefs.copyFormat ?? "url",
+    );
     await Clipboard.copy(output);
     toast.hide();
     await showHUD(
-      urls.length === 1 ? "Uploaded 1 file — link copied" : `Uploaded ${urls.length} files — links copied`
+      urls.length === 1
+        ? "Uploaded 1 file — link copied"
+        : `Uploaded ${urls.length} files — links copied`,
     );
   } catch (err) {
     toast.style = Toast.Style.Failure;

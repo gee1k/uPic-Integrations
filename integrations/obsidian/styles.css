@@ -44,3 +44,7 @@
   word-break: break-word;
   color: var(--text-normal);
 }
+
+.upic-full-width {
+  width: 100%;
+}

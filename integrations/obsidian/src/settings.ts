@@ -44,10 +44,7 @@ export class UPicSettingTab extends PluginSettingTab {
     const strings = t();
     containerEl.empty();
 
-    containerEl.createEl("h2", { text: strings.settingsTitle });
-
-    // Environment Status section
-    new Setting(containerEl).setName(strings.envHeading).setHeading();
+    // Environment Status section (top section without redundant plugin-name h2)
     const statusBox = containerEl.createDiv({ cls: "upic-env-box" });
     this.renderEnvironmentStatus(statusBox);
 
@@ -190,7 +187,7 @@ export class UPicSettingTab extends PluginSettingTab {
             await this.plugin.saveSettings();
             this.renderEnvironmentStatus(statusBox);
           });
-        text.inputEl.style.width = "100%";
+        text.inputEl.addClass("upic-full-width");
       });
   }
 

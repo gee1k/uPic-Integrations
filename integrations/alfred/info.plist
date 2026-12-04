@@ -90,7 +90,7 @@
 				<key>argumenttype</key>
 				<integer>2</integer>
 				<key>keyword</key>
-				<string>uc</string>
+				<string>{var:UPIC_KW_CLIPBOARD}</string>
 				<key>subtext</key>
 				<string>Upload clipboard image, file, or URL through uPic</string>
 				<key>text</key>
@@ -134,7 +134,7 @@
 				<key>argumenttype</key>
 				<integer>2</integer>
 				<key>keyword</key>
-				<string>us</string>
+				<string>{var:UPIC_KW_SCREENSHOT}</string>
 				<key>subtext</key>
 				<string>Start uPic screenshot capture and upload</string>
 				<key>text</key>
@@ -178,7 +178,7 @@
 				<key>argumenttype</key>
 				<integer>0</integer>
 				<key>keyword</key>
-				<string>uu</string>
+				<string>{var:UPIC_KW_REMOTE}</string>
 				<key>subtext</key>
 				<string>Download and upload a public http(s) URL to uPic</string>
 				<key>text</key>
@@ -301,15 +301,15 @@ printf '%s' "$URLS"
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Official Alfred workflow for uPic 2.0 on macOS.
+	<string>Official Alfred workflow for uPic 2.0 on macOS (supports Alfred 5 &amp; 6).
 
-Keywords:
-- uc: Upload clipboard content with uPic
-- us: Capture a screenshot and upload with uPic
-- uu &lt;url&gt;: Re-host a public HTTP/HTTPS image or file URL
-- File Action 'Upload with uPic': Upload one or more selected files and copy URLs
+Usage:
+- Upload clipboard content via the `upicc` keyword.
+- Capture a screenshot and upload via the `upics` keyword.
+- Re-host a public HTTP/HTTPS URL via the `upicu` keyword.
+- Upload selected files via the Universal Action 'Upload with uPic'.
 
-For local file uploads, add the bundled Shortcut in uPic -&gt; Settings -&gt; Integrations.</string>
+All keywords are configurable in Configure Workflow. For local file uploads, add the bundled Shortcut in uPic -&gt; Settings -&gt; Integrations.</string>
 	<key>uidata</key>
 	<dict>
 		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000001</key>
@@ -378,6 +378,69 @@ For local file uploads, add the bundled Shortcut in uPic -&gt; Settings -&gt; In
 	</dict>
 	<key>userconfigurationconfig</key>
 	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>upicc</string>
+				<key>placeholder</key>
+				<string>upicc</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Keyword to upload current clipboard content with uPic.</string>
+			<key>label</key>
+			<string>Clipboard Upload Keyword</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>UPIC_KW_CLIPBOARD</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>upics</string>
+				<key>placeholder</key>
+				<string>upics</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Keyword to trigger uPic screenshot capture and upload.</string>
+			<key>label</key>
+			<string>Screenshot Upload Keyword</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>UPIC_KW_SCREENSHOT</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>upicu</string>
+				<key>placeholder</key>
+				<string>upicu</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Keyword to re-host a public http(s) URL with uPic.</string>
+			<key>label</key>
+			<string>Re-host URL Keyword</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>UPIC_KW_REMOTE</string>
+		</dict>
 		<dict>
 			<key>config</key>
 			<dict>

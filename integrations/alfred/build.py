@@ -55,17 +55,53 @@ def build_info_plist() -> dict:
         "disabled": False,
         "name": "uPic",
         "readme": (
-            "Official Alfred workflow for uPic 2.0 on macOS.\n\n"
-            "Keywords:\n"
-            "- uc: Upload clipboard content with uPic\n"
-            "- us: Capture a screenshot and upload with uPic\n"
-            "- uu <url>: Re-host a public HTTP/HTTPS image or file URL\n"
-            "- File Action 'Upload with uPic': Upload one or more selected files and copy URLs\n\n"
-            "For local file uploads, add the bundled Shortcut in uPic -> Settings -> Integrations."
+            "Official Alfred workflow for uPic 2.0 on macOS (supports Alfred 5 & 6).\n\n"
+            "Usage:\n"
+            "- Upload clipboard content via the `upicc` keyword.\n"
+            "- Capture a screenshot and upload via the `upics` keyword.\n"
+            "- Re-host a public HTTP/HTTPS URL via the `upicu` keyword.\n"
+            "- Upload selected files via the Universal Action 'Upload with uPic'.\n\n"
+            "All keywords are configurable in Configure Workflow. For local file uploads, add the bundled Shortcut in uPic -> Settings -> Integrations."
         ),
         "version": WORKFLOW_VERSION,
         "webaddress": "https://upic.svend.cc",
         "userconfigurationconfig": [
+            {
+                "config": {
+                    "default": "upicc",
+                    "placeholder": "upicc",
+                    "required": True,
+                    "trim": True,
+                },
+                "description": "Keyword to upload current clipboard content with uPic.",
+                "label": "Clipboard Upload Keyword",
+                "type": "textfield",
+                "variable": "UPIC_KW_CLIPBOARD",
+            },
+            {
+                "config": {
+                    "default": "upics",
+                    "placeholder": "upics",
+                    "required": True,
+                    "trim": True,
+                },
+                "description": "Keyword to trigger uPic screenshot capture and upload.",
+                "label": "Screenshot Upload Keyword",
+                "type": "textfield",
+                "variable": "UPIC_KW_SCREENSHOT",
+            },
+            {
+                "config": {
+                    "default": "upicu",
+                    "placeholder": "upicu",
+                    "required": True,
+                    "trim": True,
+                },
+                "description": "Keyword to re-host a public http(s) URL with uPic.",
+                "label": "Re-host URL Keyword",
+                "type": "textfield",
+                "variable": "UPIC_KW_REMOTE",
+            },
             {
                 "config": {
                     "default": "",
@@ -112,7 +148,7 @@ def build_info_plist() -> dict:
             {
                 "config": {
                     "argumenttype": 2,
-                    "keyword": "uc",
+                    "keyword": "{var:UPIC_KW_CLIPBOARD}",
                     "subtext": "Upload clipboard image, file, or URL through uPic",
                     "text": "uPic: Upload Clipboard",
                     "withspace": False,
@@ -137,7 +173,7 @@ def build_info_plist() -> dict:
             {
                 "config": {
                     "argumenttype": 2,
-                    "keyword": "us",
+                    "keyword": "{var:UPIC_KW_SCREENSHOT}",
                     "subtext": "Start uPic screenshot capture and upload",
                     "text": "uPic: Screenshot & Upload",
                     "withspace": False,
@@ -162,7 +198,7 @@ def build_info_plist() -> dict:
             {
                 "config": {
                     "argumenttype": 0,
-                    "keyword": "uu",
+                    "keyword": "{var:UPIC_KW_REMOTE}",
                     "subtext": "Download and upload a public http(s) URL to uPic",
                     "text": "uPic: Re-host Remote URL",
                     "withspace": True,

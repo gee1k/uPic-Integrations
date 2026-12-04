@@ -20,6 +20,7 @@ fi
 # Sync clean source + metadata files to root of obsidian-upic
 rsync -a --delete \
   --exclude '.git' \
+  --exclude '.github' \
   --exclude 'node_modules' \
   --exclude 'dist' \
   --exclude 'main.js' \

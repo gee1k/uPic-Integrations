@@ -1,3 +1,5 @@
+import { getLanguage } from "obsidian";
+
 export interface UPicStrings {
   settingsTitle: string;
   envHeading: string;
@@ -182,12 +184,7 @@ const EN_STRINGS: UPicStrings = {
 
 export function isChineseLocale(): boolean {
   try {
-    const stored =
-      typeof window !== "undefined" && window.localStorage
-        ? window.localStorage.getItem("language")
-        : null;
-    const lang = (stored || (typeof navigator !== "undefined" ? navigator.language : "") || "").toLowerCase();
-    return lang.startsWith("zh");
+    return getLanguage().toLowerCase().startsWith("zh");
   } catch {
     return false;
   }

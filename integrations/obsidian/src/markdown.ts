@@ -162,13 +162,13 @@ export function extractLocalImages(markdown: string): LocalImageMatch[] {
   const matches: LocalImageMatch[] = [];
 
   // 1. Obsidian Wiki-link images: ![[target]] or ![[target|aliasOrSize]]
-  const wikiRegex = /!\[\[([^\[\]\n|]+?)(?:\|([^\[\]\n]*))?\]\]/g;
+  const wikiRegex = /!\[\[([^[\]\n|]+?)(?:\|([^[\]\n]*))?\]\]/g;
   let m: RegExpExecArray | null;
   while ((m = wikiRegex.exec(masked)) !== null) {
     const start = m.index;
     const end = start + m[0].length;
     const raw = markdown.slice(start, end);
-    const originalMatch = /^!\[\[([^\[\]\n|]+?)(?:\|([^\[\]\n]*))?\]\]$/.exec(raw);
+    const originalMatch = /^!\[\[([^[\]\n|]+?)(?:\|([^[\]\n]*))?\]\]$/.exec(raw);
     if (!originalMatch) continue;
     const target = originalMatch[1].trim();
     const aliasOrSize = originalMatch[2]?.trim() || undefined;

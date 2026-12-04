@@ -1,6 +1,6 @@
 {
   "name": "obsidian-upic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official Obsidian plugin for uPic",
   "main": "main.js",
   "scripts": {

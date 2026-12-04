@@ -193,7 +193,10 @@ export async function uploadFilesWithUPic(
 }
 
 export function sanitizeFilename(name: string, fallbackExt = "png"): string {
-  const base = path.basename(name).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").trim();
+  const base = Array.from(path.basename(name))
+    .map((ch) => (ch.charCodeAt(0) < 0x20 || /[\\/:*?"<>|]/.test(ch) ? "_" : ch))
+    .join("")
+    .trim();
   if (!base || base === "." || base === "..") {
     return `upic-${Date.now()}.${fallbackExt}`;
   }

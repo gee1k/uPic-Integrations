@@ -4,14 +4,17 @@
   <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-**[uPic](https://upic.svend.cc)** 的官方生态集成与第三方应用扩展集合（持续覆盖 Obsidian 及后续 Raycast、Alfred 等工具）。
+**[uPic](https://upic.svend.cc)** 的官方生态集成与第三方应用扩展集合（macOS）。
 
-## 已有集成
+## 集成列表
 
-| 集成 | 目录 | 状态 | 说明 |
+| 工具 | 目录 | 版本 | 说明 |
 | --- | --- | --- | --- |
-| **Obsidian 官方插件** | [`integrations/obsidian`](integrations/obsidian/README-cn.md) | 已就绪（`v1.0.0`） | 专为 macOS 打造：粘贴/拖入图片自动上传、右键上传、批量上传笔记本地图片、转存网络图片、支持按知识库独立指定快捷指令与目标图床。 |
-| **Raycast / Alfred 等更多工具** | 规划中 | 敬请期待 | 后续各类官方扩展都会统一维护在 `integrations/` 下；目前 Raycast 与 Alfred 可先通过 `upic://` 快速接入，详见 [uPic 生态集成指南](https://github.com/gee1k/uPic/blob/main/docs/integrations/README-cn.md)。 |
+| **Obsidian** | [`integrations/obsidian`](integrations/obsidian/README-cn.md) | `v1.0.0` | 官方桌面端插件：粘贴/拖入图片自动上传、右键上传、批量上传笔记本地图片、转存网络图片、支持按笔记库指定目标图床。 |
+| **Raycast** | [`integrations/raycast`](integrations/raycast/README-cn.md) | `v1.0.0` | 官方扩展，内置 5 项命令：上传访达选中文件、选择本地文件上传、上传剪贴板、截图并上传、转存网络链接。 |
+| **Alfred** | [`integrations/alfred`](integrations/alfred/README-cn.md) | `v1.0.0` | 双击即装的 `uPic.alfredworkflow`：内置 `uc`（剪贴板）、`us`（截图）、`uu`（网络转存）与多文件 **Upload with uPic** 文件动作。 |
+
+打包产物可直接前往 [GitHub Releases](https://github.com/gee1k/uPic-Integrations/releases) 下载。
 
 ## 相关仓库
 

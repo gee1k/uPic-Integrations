@@ -1,0 +1,48 @@
+name: Release Integrations
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Obsidian plugin
+        working-directory: integrations/obsidian
+        run: |
+          npm ci
+          npm test
+          npm run package
+      - name: Verify Raycast extension
+        working-directory: integrations/raycast
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          zip -rq ../../uPic-raycast.zip package.json tsconfig.json README.md README-cn.md assets src
+      - name: Build Alfred workflow
+        run: |
+          python3 integrations/alfred/build.py
+          python3 -m unittest integrations/alfred/test_workflow.py
+      - name: Publish Release Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            integrations/obsidian/uPic-obsidian.zip
+            integrations/obsidian/manifest.json
+            integrations/obsidian/main.js
+            integrations/obsidian/styles.css
+            uPic-raycast.zip
+            integrations/alfred/uPic.alfredworkflow

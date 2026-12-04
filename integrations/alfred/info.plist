@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.svend.uPic.alfred</string>
+	<key>category</key>
+	<string>Productivity</string>
+	<key>connections</key>
+	<dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000001</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000002</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000003</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000004</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000005</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000006</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000007</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000008</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000008</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000009</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Svend (gee1k)</string>
+	<key>description</key>
+	<string>Upload clipboard images, screenshots, remote URLs, or selected files through uPic.</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>uPic</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>uc</string>
+				<key>subtext</key>
+				<string>Upload clipboard image, file, or URL through uPic</string>
+				<key>text</key>
+				<string>uPic: Upload Clipboard</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000001</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>open -g "upic://upload-clipboard"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000002</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>us</string>
+				<key>subtext</key>
+				<string>Start uPic screenshot capture and upload</string>
+				<key>text</key>
+				<string>uPic: Screenshot &amp; Upload</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000003</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>open -g "upic://screenshot"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000004</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>keyword</key>
+				<string>uu</string>
+				<key>subtext</key>
+				<string>Download and upload a public http(s) URL to uPic</string>
+				<key>text</key>
+				<string>uPic: Re-host Remote URL</string>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000005</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>#!/bin/bash
+set -euo pipefail
+SCRIPT_PATH="${UPIC_SCRIPT_PATH:-/Applications/uPic.app/Contents/Resources/upic-upload.sh}"
+if [[ ! -f "$SCRIPT_PATH" ]]; then
+  printf 'uPic upload helper not found at %s\n' "$SCRIPT_PATH" &gt;&amp;2
+  exit 1
+fi
+/bin/bash "$SCRIPT_PATH" --remote-url "$1"
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000006</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>acceptsmulti</key>
+				<integer>1</integer>
+				<key>filetypes</key>
+				<array/>
+				<key>name</key>
+				<string>Upload with uPic</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.action</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000007</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>#!/bin/bash
+set -euo pipefail
+SCRIPT_PATH="${UPIC_SCRIPT_PATH:-/Applications/uPic.app/Contents/Resources/upic-upload.sh}"
+if [[ ! -f "$SCRIPT_PATH" ]]; then
+  printf 'uPic upload helper not found at %s\n' "$SCRIPT_PATH" &gt;&amp;2
+  exit 1
+fi
+ARGS=()
+if [[ -n "${UPIC_SHORTCUT_NAME:-}" ]]; then
+  ARGS+=(-s "$UPIC_SHORTCUT_NAME")
+fi
+URLS="$(/bin/bash "$SCRIPT_PATH" "${ARGS[@]}" -- "$@")"
+printf '%s' "$URLS" | pbcopy
+printf '%s' "$URLS"
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000008</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<true/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Uploaded with uPic (Copied)</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>1A6D8A01-9F31-4C2B-8D11-UPIC00000009</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Official Alfred workflow for uPic 2.0 on macOS.
+
+Keywords:
+- uc: Upload clipboard content with uPic
+- us: Capture a screenshot and upload with uPic
+- uu &lt;url&gt;: Re-host a public HTTP/HTTPS image or file URL
+- File Action 'Upload with uPic': Upload one or more selected files and copy URLs
+
+For local file uploads, add the bundled Shortcut in uPic -&gt; Settings -&gt; Integrations.</string>
+	<key>uidata</key>
+	<dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000001</key>
+		<dict>
+			<key>xpos</key>
+			<integer>80</integer>
+			<key>ypos</key>
+			<integer>60</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000002</key>
+		<dict>
+			<key>xpos</key>
+			<integer>320</integer>
+			<key>ypos</key>
+			<integer>60</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000003</key>
+		<dict>
+			<key>xpos</key>
+			<integer>80</integer>
+			<key>ypos</key>
+			<integer>190</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000004</key>
+		<dict>
+			<key>xpos</key>
+			<integer>320</integer>
+			<key>ypos</key>
+			<integer>190</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000005</key>
+		<dict>
+			<key>xpos</key>
+			<integer>80</integer>
+			<key>ypos</key>
+			<integer>320</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000006</key>
+		<dict>
+			<key>xpos</key>
+			<integer>320</integer>
+			<key>ypos</key>
+			<integer>320</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000007</key>
+		<dict>
+			<key>xpos</key>
+			<integer>80</integer>
+			<key>ypos</key>
+			<integer>460</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000008</key>
+		<dict>
+			<key>xpos</key>
+			<integer>320</integer>
+			<key>ypos</key>
+			<integer>460</integer>
+		</dict>
+		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000009</key>
+		<dict>
+			<key>xpos</key>
+			<integer>560</integer>
+			<key>ypos</key>
+			<integer>460</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>Auto-detect (Upload with uPic / 通过 uPic 上传)</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Optional Apple Shortcut name to target a specific uPic destination.</string>
+			<key>label</key>
+			<string>Shortcut Name</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>UPIC_SHORTCUT_NAME</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>/Applications/uPic.app/Contents/Resources/upic-upload.sh</string>
+				<key>placeholder</key>
+				<string>/Applications/uPic.app/Contents/Resources/upic-upload.sh</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Path to uPic's bundled upload helper script.</string>
+			<key>label</key>
+			<string>Upload Script Path</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>UPIC_SCRIPT_PATH</string>
+		</dict>
+	</array>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string>https://upic.svend.cc</string>
+</dict>
+</plist>

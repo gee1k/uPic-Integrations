@@ -3,5 +3,7 @@ node_modules/
 dist/
 coverage/
 *.zip
+*.alfredworkflow
 integrations/obsidian/main.js
 integrations/obsidian/data.json
+integrations/alfred/__pycache__/

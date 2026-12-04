@@ -4,7 +4,7 @@
   "title": "uPic",
   "description": "Upload selected Finder files, local files, clipboard images, screenshots, or remote URLs through uPic.",
   "icon": "command-icon.png",
-  "author": "gee1k",
+  "author": "Svend",
   "categories": [
     "Productivity",
     "Media",

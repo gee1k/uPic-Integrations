@@ -21,8 +21,8 @@ All keywords (`upicc`, `upics`, `upicu`) and optional Apple Shortcut overrides c
 
 ## Installation
 
-- **Alfred Gallery** (Recommended once listed): Install **uPic** directly from [alfred.app](https://alfred.app/).
-- **Manual Install**: Download `uPic.alfredworkflow` from [GitHub Releases](https://github.com/gee1k/uPic-Integrations/releases) and double-click to import into Alfred.
+1. Download `uPic.alfredworkflow` from [GitHub Releases](https://github.com/gee1k/uPic-Integrations/releases).
+2. Double-click `uPic.alfredworkflow` to import into Alfred.
 
 ## Build from Source
 

@@ -22,8 +22,8 @@
 
 ## 安装方式
 
-- **Alfred Gallery**（上架后推荐）：在 [alfred.app](https://alfred.app/) 搜索 **uPic** 一键安装。
-- **手动安装**：前往 [GitHub Releases](https://github.com/gee1k/uPic-Integrations/releases) 下载 `uPic.alfredworkflow` 并双击导入 Alfred。
+1. 前往 [GitHub Releases](https://github.com/gee1k/uPic-Integrations/releases) 下载 `uPic.alfredworkflow`。
+2. 双击 `uPic.alfredworkflow` 导入 Alfred 即可使用。
 
 ## 从源码构建
 

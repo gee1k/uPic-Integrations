@@ -4,7 +4,7 @@
   <strong>English</strong> · <a href="README-cn.md">简体中文</a>
 </p>
 
-Official Alfred 5 workflow for **[uPic](https://upic.svend.cc)** on macOS.
+Official Alfred 5+ (including Alfred 6) workflow for **[uPic](https://upic.svend.cc)** on macOS.
 
 ## Included Triggers
 
@@ -18,7 +18,7 @@ Official Alfred 5 workflow for **[uPic](https://upic.svend.cc)** on macOS.
 ## Installation
 
 1. Download `uPic.alfredworkflow` from [Releases](https://github.com/gee1k/uPic-Integrations/releases).
-2. Double-click `uPic.alfredworkflow` to import into Alfred 5.
+2. Double-click `uPic.alfredworkflow` to import into Alfred.
 3. For local file uploads (**Upload with uPic** File Action), add the bundled Shortcut in **uPic → Settings → Integrations**.
 4. Optional: Open the workflow's **Configure Workflow…** panel in Alfred to pin a custom Apple Shortcut name.
 

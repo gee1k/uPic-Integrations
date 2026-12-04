@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the official uPic.alfredworkflow package for Alfred 5 on macOS."""
+"""Build the official uPic.alfredworkflow package for Alfred 5+ (including Alfred 6) on macOS."""
 from __future__ import annotations
 
 import plistlib

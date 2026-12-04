@@ -4,7 +4,7 @@
   <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-**[uPic](https://upic.svend.cc)** 的官方 Alfred 5 工作流（macOS），双击即可导入，无需手动连线配置。
+**[uPic](https://upic.svend.cc)** 的官方 Alfred 5+（兼容 Alfred 6）工作流（macOS），双击即可导入，无需手动连线配置。
 
 ## 内置触发器
 
@@ -18,7 +18,7 @@
 ## 安装方式
 
 1. 前往 [Releases](https://github.com/gee1k/uPic-Integrations/releases) 下载最新的 `uPic.alfredworkflow`。
-2. 双击 `uPic.alfredworkflow` 导入 Alfred 5。
+2. 双击 `uPic.alfredworkflow` 导入 Alfred。
 3. 使用文件动作上传本地文件前，请在 **uPic → 设置 → 集成** 点击 **「一键添加快捷指令」**。
 4. 可选：在 Alfred 工作流配置面板（**Configure Workflow…**）中指定自定义快捷指令名称以固定目标图床。
 

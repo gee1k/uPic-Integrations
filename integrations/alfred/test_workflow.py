@@ -1,12 +1,15 @@
 import plistlib
 import subprocess
+import sys
 import unittest
 import zipfile
 from pathlib import Path
 
-from build import FILES_UPLOAD_SCRIPT, REMOTE_UPLOAD_SCRIPT, build_info_plist, main
-
 ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from build import FILES_UPLOAD_SCRIPT, REMOTE_UPLOAD_SCRIPT, build_info_plist, main
 
 
 class AlfredWorkflowTests(unittest.TestCase):

@@ -1,0 +1,46 @@
+.upic-env-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.upic-env-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--font-ui-small);
+  line-height: 1.45;
+}
+
+.upic-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.upic-badge-ok {
+  background-color: rgba(46, 160, 67, 0.16);
+  color: var(--color-green);
+}
+
+.upic-badge-warn {
+  background-color: rgba(210, 153, 34, 0.2);
+  color: var(--color-orange);
+}
+
+.upic-env-text {
+  word-break: break-word;
+  color: var(--text-normal);
+}

@@ -1,0 +1,10 @@
+{
+  "id": "upic",
+  "name": "uPic",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Upload pasted, dropped, or local note images directly through uPic on macOS.",
+  "author": "Svend",
+  "authorUrl": "https://upic.svend.cc",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,20 @@
+{
+  "name": "obsidian-upic",
+  "version": "1.0.0",
+  "description": "Official Obsidian plugin for uPic",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "vitest run",
+    "package": "npm run build && mkdir -p dist && cp manifest.json main.js styles.css dist/ && (cd dist && zip -rq ../uPic-obsidian.zip manifest.json main.js styles.css)"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "obsidian": "latest",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

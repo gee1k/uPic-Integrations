@@ -48,6 +48,14 @@ describe("raycast uPic helpers", () => {
         "markdown"
       )
     ).toBe("![](https://r2.svend.cc/a.png)\n[report.pdf](https://r2.svend.cc/report.pdf)");
+
+    expect(
+      formatUploadedLinks(
+        ["/tmp/report].pdf", "/tmp/a[1]\\b.txt"],
+        ["https://r2.svend.cc/report.pdf", "https://r2.svend.cc/ab.txt"],
+        "markdown"
+      )
+    ).toBe("[report\\].pdf](https://r2.svend.cc/report.pdf)\n[a\\[1\\]\\\\b.txt](https://r2.svend.cc/ab.txt)");
   });
 
   it("validates HTTP(S) URLs and builds upic://upload-url routes", () => {

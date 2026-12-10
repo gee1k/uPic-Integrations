@@ -160,7 +160,7 @@ test("bin entrypoint serves STDIO MCP when invoked as upic-mcp and CLI help when
   try {
     const ver = await runProc(upicLink, ["--version"]);
     assert.equal(ver.code, 0);
-    assert.match(ver.stdout, /upic 2\.1\.0/);
+    assert.match(ver.stdout, /upic 2\.1\.1/);
 
     const help = await runProc(upicLink, []);
     assert.equal(help.code, 0);
@@ -174,6 +174,21 @@ test("bin entrypoint serves STDIO MCP when invoked as upic-mcp and CLI help when
     const parsed = JSON.parse(mcp.stdout.trim());
     assert.equal(parsed.id, 7);
     assert.equal(parsed.result.ok, true);
+
+    const npxMcp = await runProc(upicLink, [], {
+      input: JSON.stringify({ jsonrpc: "2.0", id: 8, method: "ping" }) + "\n",
+      env: {
+        ...process.env,
+        npm_command: "exec",
+        npm_lifecycle_event: "npx",
+        UPIC_MCP_URL: `http://127.0.0.1:${port}`,
+        UPIC_MCP_TOKEN: token,
+      },
+    });
+    assert.equal(npxMcp.code, 0, npxMcp.stderr);
+    const parsedNpx = JSON.parse(npxMcp.stdout.trim());
+    assert.equal(parsedNpx.id, 8);
+    assert.equal(parsedNpx.result.ok, true);
   } finally {
     server.close();
     fs.rmSync(tempDir, { recursive: true, force: true });

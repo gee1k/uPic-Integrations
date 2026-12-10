@@ -10,7 +10,7 @@ import {
   sensitivePathReason,
 } from "./bridge.mjs";
 
-const VERSION = "2.1.0";
+const VERSION = "2.1.1";
 
 function normalizeFormat(raw) {
   switch (String(raw || "").toLowerCase()) {

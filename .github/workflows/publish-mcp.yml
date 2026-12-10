@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+      - "mcp-v*"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -59,7 +60,13 @@ jobs:
           if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) {
             throw new Error(`Invalid package version: ${pkg.version}`);
           }
-          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME?.startsWith('v')) {
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME?.startsWith('mcp-v')) {
+            const tagVersion = process.env.GITHUB_REF_NAME.slice('mcp-v'.length);
+            if (tagVersion !== pkg.version) {
+              throw new Error(`Tag ${process.env.GITHUB_REF_NAME} does not match integrations/mcp-npm/package.json version ${pkg.version}`);
+            }
+            console.log(`Verified tag ${process.env.GITHUB_REF_NAME} matches @upic/mcp@${pkg.version}`);
+          } else if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME?.startsWith('v')) {
             const tagVersion = process.env.GITHUB_REF_NAME.slice(1);
             if (tagVersion !== pkg.version) {
               throw new Error(`Tag ${process.env.GITHUB_REF_NAME} does not match integrations/mcp-npm/package.json version ${pkg.version}`);

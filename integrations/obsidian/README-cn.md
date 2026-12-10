@@ -6,6 +6,8 @@
 
 **[uPic](https://upic.svend.cc)** 的官方 Obsidian 桌面端插件（macOS），支持粘贴、拖入及批量上传笔记图片到你的自有云存储。
 
+> **开发与贡献说明**：本插件源码、单测与 Pull Request 统一维护于主仓库 **[gee1k/uPic-Integrations/integrations/obsidian](https://github.com/gee1k/uPic-Integrations/tree/main/integrations/obsidian)**；[gee1k/obsidian-upic](https://github.com/gee1k/obsidian-upic) 为专供 Obsidian 社区插件市场与 BRAT 的官方分发镜像仓。
+
 ## 核心功能
 
 - **优先本地服务直连**：在 **uPic → 设置 → 集成 → AI 与 CLI** 开启本地服务后，自动通过 `127.0.0.1` 本地服务（或 `upic` 命令行）高速上传，无需配置快捷指令，并支持直接按名称指定上传目标。

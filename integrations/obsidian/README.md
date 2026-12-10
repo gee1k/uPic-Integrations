@@ -6,6 +6,8 @@
 
 Official Obsidian desktop plugin for **[uPic](https://upic.svend.cc)** on macOS. Upload pasted, dropped, or local note images directly to your own cloud storage through uPic.
 
+> **Source & Contributions**: Source code, unit tests, and pull requests are maintained in the main monorepo **[gee1k/uPic-Integrations/integrations/obsidian](https://github.com/gee1k/uPic-Integrations/tree/main/integrations/obsidian)**. [gee1k/obsidian-upic](https://github.com/gee1k/obsidian-upic) is the official distribution repository for Obsidian Community Plugins and BRAT.
+
 ## Features
 
 - **Fast Local Service direct uploads**: When **Local Service** is enabled in **uPic → Settings → Integrations → AI & CLI**, uploads stream directly over `127.0.0.1` (or via the `upic` CLI) with destination targeting by name and no Shortcuts setup required.

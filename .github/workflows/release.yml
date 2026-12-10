@@ -85,21 +85,46 @@ jobs:
             integrations/alfred/uPic.alfredworkflow
       - name: Sync Formula to gee1k/homebrew-tap
         env:
-          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          SYNC_TOKEN: ${{ secrets.INTEGRATIONS_SYNC_TOKEN || secrets.HOMEBREW_TAP_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          if [[ -z "${TAP_TOKEN:-}" ]]; then
-            echo "HOMEBREW_TAP_TOKEN is not configured; skipping automatic tap sync."
+          if [[ -z "${SYNC_TOKEN:-}" ]]; then
+            echo "INTEGRATIONS_SYNC_TOKEN / HOMEBREW_TAP_TOKEN is not configured; skipping automatic tap sync."
             exit 0
           fi
-          git clone "https://x-access-token:${TAP_TOKEN}@github.com/gee1k/homebrew-tap.git" /tmp/homebrew-tap
+          git clone "https://x-access-token:${SYNC_TOKEN}@github.com/gee1k/homebrew-tap.git" /tmp/homebrew-tap
           mkdir -p /tmp/homebrew-tap/Formula
           cp upic.rb /tmp/homebrew-tap/Formula/upic.rb
           cd /tmp/homebrew-tap
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet; then
+          if [[ -n "$(git status --porcelain)" ]]; then
             git add Formula/upic.rb
             git commit -m "chore(upic): update formula to ${TAG}"
             git push origin HEAD
+          fi
+      - name: Sync Obsidian plugin to gee1k/obsidian-upic
+        env:
+          SYNC_TOKEN: ${{ secrets.INTEGRATIONS_SYNC_TOKEN }}
+        run: |
+          if [[ -z "${SYNC_TOKEN:-}" ]]; then
+            echo "INTEGRATIONS_SYNC_TOKEN is not configured; skipping automatic obsidian-upic sync."
+            exit 0
+          fi
+          git clone "https://x-access-token:${SYNC_TOKEN}@github.com/gee1k/obsidian-upic.git" /tmp/obsidian-upic
+          ./Scripts/sync-obsidian-repo.sh /tmp/obsidian-upic
+          OBS_VERSION="$(node -p "require('./integrations/obsidian/manifest.json').version")"
+          cd /tmp/obsidian-upic
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git add -A
+            git commit -m "chore(sync): sync uPic Obsidian plugin ${OBS_VERSION} from uPic-Integrations"
+            git push origin HEAD
+          fi
+          if ! git rev-parse -q --verify "refs/tags/${OBS_VERSION}" >/dev/null; then
+            git tag -a "${OBS_VERSION}" -m "Release ${OBS_VERSION}"
+            git push origin "${OBS_VERSION}"
+          else
+            echo "Tag ${OBS_VERSION} already exists on gee1k/obsidian-upic; skipping duplicate tag."
           fi

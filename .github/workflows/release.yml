@@ -18,7 +18,10 @@ jobs:
         run: |
           swift test
           swift build -c release --arch arm64 --arch x86_64
-          tar -czf ../../uPic-cli-macos.tar.gz -C .build/apple/Products/Release upic
+          BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+          file "${BIN_DIR}/upic"
+          "${BIN_DIR}/upic" --version
+          tar -czf ../../uPic-cli-macos.tar.gz -C "${BIN_DIR}" upic
       - uses: actions/upload-artifact@v4
         with:
           name: upic-cli-macos

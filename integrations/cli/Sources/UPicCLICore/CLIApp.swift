@@ -13,7 +13,7 @@ public struct CLIOutput: Sendable {
 }
 
 public enum UPicCLIApp {
-    public static let version = "2.1.0"
+    public static let version = "2.1.1"
 
     public static func run(
         arguments: [String],

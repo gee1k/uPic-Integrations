@@ -13,7 +13,7 @@ public struct CLIOutput: Sendable {
 }
 
 public enum UPicCLIApp {
-    public static let version = "2.1.1"
+    public static let version = "2.1.2"
 
     public static func run(
         arguments: [String],
@@ -88,6 +88,13 @@ public enum UPicCLIApp {
             return await runReupload(args: subArgs, client: client, jsonOutput: jsonOutput)
         case "delete":
             return await runDelete(args: subArgs, client: client, jsonOutput: jsonOutput)
+        case "login", "auth":
+            return await runLogin(
+                args: subArgs,
+                urlOverride: urlOverride,
+                tokenOverride: tokenOverride,
+                jsonOutput: jsonOutput
+            )
         case "mcp":
             let bridge = StdioMCPBridge(client: client)
             await bridge.runLoop()
@@ -509,6 +516,113 @@ public enum UPicCLIApp {
         }
     }
 
+    private static func runLogin(
+        args: [String],
+        urlOverride: String?,
+        tokenOverride: String?,
+        jsonOutput: Bool
+    ) async -> CLIOutput {
+        var rawURL = urlOverride
+        var token = tokenOverride
+        var port: UInt16 = 27419
+        var host = "127.0.0.1"
+        var configPath: String?
+
+        var i = 0
+        while i < args.count {
+            let arg = args[i]
+            switch arg {
+            case "--url":
+                guard i + 1 < args.count else { return CLIOutput(exitCode: 2, stderr: "Missing value for --url\n") }
+                rawURL = args[i + 1]; i += 2
+            case "--token":
+                guard i + 1 < args.count else { return CLIOutput(exitCode: 2, stderr: "Missing value for --token\n") }
+                token = args[i + 1]; i += 2
+            case "--port":
+                guard i + 1 < args.count, let parsed = UInt16(args[i + 1]) else {
+                    return CLIOutput(exitCode: 2, stderr: "Invalid value for --port\n")
+                }
+                port = parsed; i += 2
+            case "--config":
+                guard i + 1 < args.count else { return CLIOutput(exitCode: 2, stderr: "Missing value for --config\n") }
+                configPath = args[i + 1]; i += 2
+            default:
+                if token == nil, !arg.hasPrefix("-") {
+                    token = arg; i += 1
+                } else {
+                    return CLIOutput(exitCode: 2, stderr: "Unknown option for login: \(arg)\n")
+                }
+            }
+        }
+
+        guard let finalToken = token?.trimmingCharacters(in: .whitespacesAndNewlines), !finalToken.isEmpty else {
+            return CLIOutput(
+                exitCode: 2,
+                stderr: "Usage: upic login --token <upic_mcp_...> [--url http://127.0.0.1:27419 | --port 27419]\n"
+            )
+        }
+
+        if let rawURL, !rawURL.isEmpty {
+            let normalized = ConnectionResolver.normalizeBaseURL(rawURL)
+            guard let parsed = URL(string: normalized), let parsedHost = parsed.host else {
+                return CLIOutput(exitCode: 2, stderr: "Invalid URL: \(rawURL)\n")
+            }
+            host = parsedHost
+            if let parsedPort = parsed.port {
+                port = UInt16(parsedPort)
+            }
+        }
+
+        let endpoint = "http://\(host):\(port)"
+        let probeClient = UPicLocalClient(
+            resolver: ConnectionResolver(),
+            urlOverride: endpoint,
+            tokenOverride: finalToken
+        )
+        do {
+            let (statusCode, _) = try await probeClient.callTool(name: "get_status", arguments: [:])
+            guard (200...299).contains(statusCode) else {
+                return CLIOutput(exitCode: 1, stderr: "upic login failed to verify \(endpoint): HTTP \(statusCode)\n")
+            }
+        } catch {
+            return CLIOutput(exitCode: 1, stderr: "upic login failed to verify \(endpoint): \(error.localizedDescription)\n")
+        }
+
+        let targetURL: URL
+        if let configPath, !configPath.isEmpty {
+            targetURL = URL(fileURLWithPath: (configPath as NSString).expandingTildeInPath)
+        } else {
+            targetURL = FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".config/upic/connection.json")
+        }
+
+        do {
+            try FileManager.default.createDirectory(
+                at: targetURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            let descriptor = UPicConnectionDescriptor(
+                version: 1,
+                enabled: true,
+                host: host,
+                port: port,
+                token: finalToken,
+                pid: nil
+            )
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            let data = try encoder.encode(descriptor)
+            try data.write(to: targetURL, options: .atomic)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: targetURL.path)
+            if jsonOutput {
+                return CLIOutput(exitCode: 0, stdout: prettyJSON(["ok": true, "endpoint": endpoint, "configPath": targetURL.path]) + "\n")
+            }
+            return CLIOutput(exitCode: 0, stdout: "Saved verified uPic connection to \(targetURL.path) (\(endpoint)).\n")
+        } catch {
+            return CLIOutput(exitCode: 1, stderr: "Failed to save \(targetURL.path): \(error.localizedDescription)\n")
+        }
+    }
+
     private static func prettyJSON(_ object: Any) -> String {
         guard JSONSerialization.isValidJSONObject(object),
               let data = try? JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else {
@@ -535,9 +649,10 @@ public enum UPicCLIApp {
 
     public static func helpText() -> String {
         """
-        upic \(version) — Companion CLI & stdio MCP bridge for uPic (macOS)
+        upic \(version) — Companion CLI & STDIO MCP bridge for uPic (macOS)
 
         USAGE:
+          upic login --token <token> [--port 27419] [--url <endpoint>]
           upic upload <file...> [-t <destination>] [-f url|markdown|html|custom] [--copy] [--json]
           upic rehost <url...>  [-t <destination>] [-f ...] [--copy] [--json]
           upic clipboard        [-t <destination>] [-f ...] [--no-copy] [--json]
@@ -548,7 +663,7 @@ public enum UPicCLIApp {
           upic reupload <id>    -t <destination> [-f ...] [--copy] [--json]
           upic delete <id>      [--remote] [--json]
           upic status           [--json]
-          upic mcp              Start a standard stdio MCP server bridged to uPic.app
+          upic mcp              Start a standard STDIO MCP server bridged to uPic.app
           upic skill            Print official SKILL.md (or --install <dir>)
 
         GLOBAL OPTIONS:

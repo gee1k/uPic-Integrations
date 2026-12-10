@@ -160,7 +160,7 @@ test("bin entrypoint serves STDIO MCP when invoked as upic-mcp and CLI help when
   try {
     const ver = await runProc(upicLink, ["--version"]);
     assert.equal(ver.code, 0);
-    assert.match(ver.stdout, /upic 2\.1\.1/);
+    assert.match(ver.stdout, /upic 2\.1\.2/);
 
     const help = await runProc(upicLink, []);
     assert.equal(help.code, 0);

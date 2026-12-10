@@ -10,7 +10,7 @@ import {
   sensitivePathReason,
 } from "./bridge.mjs";
 
-const VERSION = "2.1.1";
+const VERSION = "2.1.2";
 
 function normalizeFormat(raw) {
   switch (String(raw || "").toLowerCase()) {
@@ -381,6 +381,78 @@ export async function runCLI(
     }
     return await callSimpleTool("search_history", params);
   }
+  if (first === "login" || first === "auth") {
+    let rawURL = urlOverride || "";
+    let token = tokenOverride || "";
+    let port = 27419;
+    let host = "127.0.0.1";
+    let configPath = "";
+
+    for (let i = 0; i < subArgs.length; i++) {
+      const a = subArgs[i];
+      if (a === "--url" && i + 1 < subArgs.length) rawURL = subArgs[++i];
+      else if (a === "--token" && i + 1 < subArgs.length) token = subArgs[++i];
+      else if (a === "--port" && i + 1 < subArgs.length) port = Number(subArgs[++i]);
+      else if (a === "--config" && i + 1 < subArgs.length) configPath = subArgs[++i];
+      else if (!token && !a.startsWith("-")) token = a;
+      else return { exitCode: 2, stdout: "", stderr: `Unknown option for login: ${a}\n` };
+    }
+
+    token = token.trim();
+    if (!token) {
+      return {
+        exitCode: 2,
+        stdout: "",
+        stderr: "Usage: upic login --token <upic_mcp_...> [--url http://127.0.0.1:27419 | --port 27419]\n",
+      };
+    }
+
+    if (rawURL) {
+      try {
+        const parsed = new URL(normalizeBaseURL(rawURL));
+        host = parsed.hostname || "127.0.0.1";
+        if (parsed.port) port = Number(parsed.port);
+      } catch {
+        return { exitCode: 2, stdout: "", stderr: `Invalid URL: ${rawURL}\n` };
+      }
+    }
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      return { exitCode: 2, stdout: "", stderr: "Invalid port number.\n" };
+    }
+
+    const endpoint = `http://${host}:${port}`;
+    try {
+      const res = await fetchImpl(`${endpoint}/v1/tools/get_status`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "X-UPic-Client": "upic-cli-npm",
+        },
+        body: "{}",
+      });
+      if (!res.ok) {
+        return { exitCode: 1, stdout: "", stderr: `upic login failed to verify ${endpoint}: HTTP ${res.status}\n` };
+      }
+    } catch (err) {
+      return { exitCode: 1, stdout: "", stderr: `upic login failed to verify ${endpoint}: ${err.message}\n` };
+    }
+
+    const targetPath = configPath
+      ? (configPath.startsWith("~/") ? path.join(os.homedir(), configPath.slice(2)) : configPath)
+      : path.join(os.homedir(), ".config/upic/connection.json");
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    fs.writeFileSync(
+      targetPath,
+      JSON.stringify({ version: 1, enabled: true, host, port, token }, null, 2) + "\n",
+      { mode: 0o600 }
+    );
+    fs.chmodSync(targetPath, 0o600);
+    if (jsonOutput) {
+      return { exitCode: 0, stdout: JSON.stringify({ ok: true, endpoint, configPath: targetPath }, null, 2) + "\n", stderr: "" };
+    }
+    return { exitCode: 0, stdout: `Saved verified uPic connection to ${targetPath} (${endpoint}).\n`, stderr: "" };
+  }
   if (first === "help") {
     return { exitCode: 0, stdout: helpText(), stderr: "" };
   }
@@ -393,16 +465,17 @@ export async function runCLI(
 
 export function helpText() {
   return [
-    `upic ${VERSION} (npm) — Companion CLI & stdio MCP bridge for uPic (macOS)`,
+    `upic ${VERSION} (npm) — Companion CLI & STDIO MCP bridge for uPic (macOS)`,
     "",
     "USAGE:",
+    "  upic login --token <token> [--port 27419] [--url <endpoint>]",
     "  upic upload <file...> [-t <destination>] [-f url|markdown|html|custom] [--copy] [--json]",
     "  upic rehost <url...>  [-t <destination>] [-f ...] [--copy] [--json]",
     "  upic clipboard        [-t <destination>] [-f ...] [--no-copy] [--json]",
     "  upic destinations     [--json]",
     "  upic history          [-q <query>] [-t <destination>] [--type all|images|videos|files] [-n <limit>] [--json]",
     "  upic status           [--json]",
-    "  upic mcp              Start a standard stdio MCP server bridged to uPic.app",
+    "  upic mcp              Start a standard STDIO MCP server bridged to uPic.app",
     "",
   ].join("\n");
 }

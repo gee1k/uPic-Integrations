@@ -65,8 +65,8 @@ public struct ConnectionResolver: Sendable {
         } else {
             let home = FileManager.default.homeDirectoryForCurrentUser
             self.candidateDescriptorPaths = [
-                home.appendingPathComponent("Library/Group Containers/group.svend.uPic/Automation/connection.json"),
-                home.appendingPathComponent(".config/upic/connection.json")
+                home.appendingPathComponent(".config/upic/connection.json"),
+                home.appendingPathComponent("Library/Group Containers/group.svend.uPic/Automation/connection.json")
             ]
         }
         self.wakeApp = wakeApp
@@ -85,14 +85,25 @@ public struct ConnectionResolver: Sendable {
             return UPicResolvedConnection(baseURL: base, token: token, source: urlOverride != nil ? "flag" : "env")
         }
 
+        var sawPermissionError = false
         for descriptorURL in candidateDescriptorPaths {
-            guard let data = try? Data(contentsOf: descriptorURL),
-                  let descriptor = try? JSONDecoder().decode(UPicConnectionDescriptor.self, from: data) else {
+            let data: Data
+            do {
+                data = try Data(contentsOf: descriptorURL)
+            } catch {
+                let nsError = error as NSError
+                if (nsError.domain == NSCocoaErrorDomain && nsError.code == NSFileReadNoPermissionError)
+                    || (nsError.domain == NSPOSIXErrorDomain && (nsError.code == EPERM || nsError.code == EACCES)) {
+                    sawPermissionError = true
+                }
+                continue
+            }
+            guard let descriptor = try? JSONDecoder().decode(UPicConnectionDescriptor.self, from: data) else {
                 continue
             }
             guard descriptor.enabled, let token = descriptor.token, !token.isEmpty, let base = descriptor.baseURL else {
                 throw UPicCLIError.notConfigured(
-                    "uPic Local Service is currently disabled. Open uPic → Settings → Integrations and turn on “Enable Local Service”."
+                    "uPic Local Service is currently disabled. Open uPic → Settings → Integrations → AI & CLI and turn on “Local Service”."
                 )
             }
             let effectiveBase = urlOverride.flatMap { URL(string: Self.normalizeBaseURL($0)) } ?? base
@@ -100,8 +111,14 @@ public struct ConnectionResolver: Sendable {
             return UPicResolvedConnection(baseURL: effectiveBase, token: effectiveToken, source: descriptorURL.path)
         }
 
+        if sawPermissionError {
+            throw UPicCLIError.notConfigured(
+                "macOS App Data Privacy blocked reading uPic’s Group Container. Run `upic login --token <token>` once (copy token from uPic → Settings → Integrations → AI & CLI) to save ~/.config/upic/connection.json, or pass UPIC_MCP_URL & UPIC_MCP_TOKEN."
+            )
+        }
+
         throw UPicCLIError.notConfigured(
-            "Unable to find a running uPic local service. Open uPic → Settings → Integrations and enable “Local Service”, or set UPIC_MCP_URL and UPIC_MCP_TOKEN."
+            "Unable to find a running uPic local service. Open uPic → Settings → Integrations → AI & CLI and enable “Local Service”, or run `upic login --token <token>`."
         )
     }
 
@@ -115,18 +132,24 @@ public struct ConnectionResolver: Sendable {
     }
 
     public static func defaultWakeApp() -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-        process.arguments = ["-g", "-j", "-a", "uPic", "--args", "--background-service"]
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        do {
-            try process.run()
-            process.waitUntilExit()
-            return process.terminationStatus == 0
-        } catch {
-            return false
+        for args in [
+            ["-g", "-j", "-b", "com.svend.uPic.macos", "--args", "--background-service"],
+            ["-g", "-j", "-a", "uPic", "--args", "--background-service"]
+        ] {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            process.arguments = args
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = FileHandle.nullDevice
+            do {
+                try process.run()
+                process.waitUntilExit()
+                if process.terminationStatus == 0 { return true }
+            } catch {
+                continue
+            }
         }
+        return false
     }
 }
 

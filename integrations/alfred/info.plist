@@ -205,8 +205,16 @@
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
 
-CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
-if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" &amp;&amp; command -v upic &gt;/dev/null 2&gt;&amp;1; then
+LOCAL_ENABLED=0
+for CONN_FILE in \
+  "$HOME/.config/upic/connection.json" \
+  "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
+  if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2&gt;/dev/null; then
+    LOCAL_ENABLED=1
+    break
+  fi
+done
+if [[ "$LOCAL_ENABLED" -eq 1 ]] &amp;&amp; command -v upic &gt;/dev/null 2&gt;&amp;1; then
   CLI_ARGS=(rehost --format url --copy)
   if [[ -n "${UPIC_DESTINATION:-}" ]]; then
     CLI_ARGS+=(--target "$UPIC_DESTINATION")
@@ -269,11 +277,15 @@ fi
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
 
-CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
 LOCAL_ENABLED=0
-if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE"; then
-  LOCAL_ENABLED=1
-fi
+for CONN_FILE in \
+  "$HOME/.config/upic/connection.json" \
+  "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
+  if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2&gt;/dev/null; then
+    LOCAL_ENABLED=1
+    break
+  fi
+done
 
 if [[ -z "${UPIC_SHORTCUT_NAME:-}" &amp;&amp; "$LOCAL_ENABLED" -eq 1 ]] &amp;&amp; command -v upic &gt;/dev/null 2&gt;&amp;1; then
   CLI_ARGS=(upload --format url)
@@ -543,7 +555,7 @@ All keywords and optional destination name (UPIC_DESTINATION) are configurable i
 		</dict>
 	</array>
 	<key>version</key>
-	<string>1.1.0</string>
+	<string>1.1.1</string>
 	<key>webaddress</key>
 	<string>https://upic.svend.cc</string>
 </dict>

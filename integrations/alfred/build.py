@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-WORKFLOW_VERSION = "1.1.0"
+WORKFLOW_VERSION = "1.1.1"
 
 UID_KW_CLIPBOARD = "1A6D8A01-9F31-4C2B-8D11-UPIC00000001"
 UID_ACT_CLIPBOARD = "1A6D8A01-9F31-4C2B-8D11-UPIC00000002"
@@ -23,11 +23,15 @@ FILES_UPLOAD_SCRIPT = r'''#!/bin/bash
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
 
-CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
 LOCAL_ENABLED=0
-if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE"; then
-  LOCAL_ENABLED=1
-fi
+for CONN_FILE in \
+  "$HOME/.config/upic/connection.json" \
+  "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
+  if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2>/dev/null; then
+    LOCAL_ENABLED=1
+    break
+  fi
+done
 
 if [[ -z "${UPIC_SHORTCUT_NAME:-}" && "$LOCAL_ENABLED" -eq 1 ]] && command -v upic >/dev/null 2>&1; then
   CLI_ARGS=(upload --format url)
@@ -60,8 +64,16 @@ REMOTE_UPLOAD_SCRIPT = r'''#!/bin/bash
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
 
-CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
-if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" && command -v upic >/dev/null 2>&1; then
+LOCAL_ENABLED=0
+for CONN_FILE in \
+  "$HOME/.config/upic/connection.json" \
+  "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
+  if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2>/dev/null; then
+    LOCAL_ENABLED=1
+    break
+  fi
+done
+if [[ "$LOCAL_ENABLED" -eq 1 ]] && command -v upic >/dev/null 2>&1; then
   CLI_ARGS=(rehost --format url --copy)
   if [[ -n "${UPIC_DESTINATION:-}" ]]; then
     CLI_ARGS+=(--target "$UPIC_DESTINATION")

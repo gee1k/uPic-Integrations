@@ -9,6 +9,10 @@ const execFileAsync = promisify(execFile);
 
 export const DEFAULT_SCRIPT_PATH =
   "/Applications/uPic.app/Contents/Resources/upic-upload.sh";
+export const DEFAULT_CONFIG_CONNECTION_PATH = path.join(
+  os.homedir(),
+  ".config/upic/connection.json",
+);
 export const DEFAULT_CONNECTION_PATH = path.join(
   os.homedir(),
   "Library/Group Containers/group.svend.uPic/Automation/connection.json",
@@ -86,29 +90,35 @@ export function resolveUPicCLIPath(override?: string | null): string | null {
 }
 
 export function readLocalServiceDescriptor(
-  connectionFilePath: string = DEFAULT_CONNECTION_PATH,
+  connectionFilePath?: string,
 ): LocalServiceDescriptor | null {
-  try {
-    const raw = fs.readFileSync(connectionFilePath, "utf8");
-    const parsed = JSON.parse(raw) as Partial<LocalServiceDescriptor>;
-    if (typeof parsed.enabled !== "boolean") return null;
-    if (!parsed.enabled || !parsed.port || !parsed.token) {
+  const candidates = connectionFilePath
+    ? [connectionFilePath]
+    : [DEFAULT_CONFIG_CONNECTION_PATH, DEFAULT_CONNECTION_PATH];
+  for (const candidate of candidates) {
+    try {
+      const raw = fs.readFileSync(candidate, "utf8");
+      const parsed = JSON.parse(raw) as Partial<LocalServiceDescriptor>;
+      if (typeof parsed.enabled !== "boolean") continue;
+      if (!parsed.enabled || !parsed.port || !parsed.token) {
+        return {
+          enabled: false,
+          host: parsed.host || "127.0.0.1",
+          port: Number(parsed.port || 0),
+          token: "",
+        };
+      }
       return {
-        enabled: false,
+        enabled: true,
         host: parsed.host || "127.0.0.1",
-        port: Number(parsed.port || 0),
-        token: "",
+        port: Number(parsed.port),
+        token: parsed.token,
       };
+    } catch {
+      continue;
     }
-    return {
-      enabled: true,
-      host: parsed.host || "127.0.0.1",
-      port: Number(parsed.port),
-      token: parsed.token,
-    };
-  } catch {
-    return null;
   }
+  return null;
 }
 
 function checkLocalServiceHealth(

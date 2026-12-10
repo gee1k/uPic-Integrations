@@ -72,8 +72,8 @@ export function normalizeBaseURL(raw) {
 export function defaultDescriptorPaths() {
   const home = os.homedir();
   return [
-    path.join(home, "Library/Group Containers/group.svend.uPic/Automation/connection.json"),
-    path.join(home, ".config/upic/connection.json")
+    path.join(home, ".config/upic/connection.json"),
+    path.join(home, "Library/Group Containers/group.svend.uPic/Automation/connection.json")
   ];
 }
 
@@ -83,12 +83,13 @@ export function resolveConnection({ env = process.env, descriptorPaths = default
   if (envURL && envToken) {
     return { baseURL: normalizeBaseURL(envURL), token: envToken, fromEnv: true };
   }
+  let sawPermissionError = false;
   for (const filePath of descriptorPaths) {
     try {
       const raw = fs.readFileSync(filePath, "utf8");
       const parsed = JSON.parse(raw);
       if (!parsed.enabled || !parsed.token || !parsed.host || !parsed.port) {
-        throw new Error("uPic Local Service is disabled. Enable it in uPic → Settings → Integrations.");
+        throw new Error("uPic Local Service is disabled. Enable it in uPic → Settings → Integrations → AI & CLI.");
       }
       return {
         baseURL: normalizeBaseURL(envURL || `http://${parsed.host}:${parsed.port}`),
@@ -96,11 +97,20 @@ export function resolveConnection({ env = process.env, descriptorPaths = default
         fromEnv: false
       };
     } catch (err) {
-      if (err && err.code === "ENOENT") continue;
+      if (err && (err.code === "ENOENT" || err.code === "ENOTDIR")) continue;
+      if (err && (err.code === "EPERM" || err.code === "EACCES")) {
+        sawPermissionError = true;
+        continue;
+      }
       throw err;
     }
   }
-  throw new Error("Unable to find uPic local service. Open uPic → Settings → Integrations and enable “Local Service”.");
+  if (sawPermissionError) {
+    throw new Error(
+      "macOS App Data Privacy blocked reading uPic’s Group Container. Run `upic login --token <token>` once (copy token from uPic → Settings → Integrations → AI & CLI) to save ~/.config/upic/connection.json, or set UPIC_MCP_URL and UPIC_MCP_TOKEN."
+    );
+  }
+  throw new Error("Unable to find uPic local service. Open uPic → Settings → Integrations → AI & CLI and enable “Local Service”, or run `upic login --token <token>`.");
 }
 
 function defaultWakeApp() {

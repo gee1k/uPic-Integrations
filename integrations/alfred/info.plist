@@ -203,12 +203,28 @@
 				<key>script</key>
 				<string>#!/bin/bash
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
+
+CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
+if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" &amp;&amp; command -v upic &gt;/dev/null 2&gt;&amp;1; then
+  CLI_ARGS=(rehost --format url --copy)
+  if [[ -n "${UPIC_DESTINATION:-}" ]]; then
+    CLI_ARGS+=(--target "$UPIC_DESTINATION")
+  fi
+  upic "${CLI_ARGS[@]}" "$1"
+  exit 0
+fi
+
 SCRIPT_PATH="${UPIC_SCRIPT_PATH:-/Applications/uPic.app/Contents/Resources/upic-upload.sh}"
 if [[ ! -f "$SCRIPT_PATH" ]]; then
   printf 'uPic upload helper not found at %s\n' "$SCRIPT_PATH" &gt;&amp;2
   exit 1
 fi
-/bin/bash "$SCRIPT_PATH" --remote-url "$1"
+ARGS=(--remote-url "$1")
+if [[ -n "${UPIC_DESTINATION:-}" ]]; then
+  ARGS+=(--target "$UPIC_DESTINATION")
+fi
+/bin/bash "$SCRIPT_PATH" "${ARGS[@]}"
 </string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
@@ -251,6 +267,25 @@ fi
 				<key>script</key>
 				<string>#!/bin/bash
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
+
+CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
+LOCAL_ENABLED=0
+if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE"; then
+  LOCAL_ENABLED=1
+fi
+
+if [[ -z "${UPIC_SHORTCUT_NAME:-}" &amp;&amp; "$LOCAL_ENABLED" -eq 1 ]] &amp;&amp; command -v upic &gt;/dev/null 2&gt;&amp;1; then
+  CLI_ARGS=(upload --format url)
+  if [[ -n "${UPIC_DESTINATION:-}" ]]; then
+    CLI_ARGS+=(--target "$UPIC_DESTINATION")
+  fi
+  URLS="$(upic "${CLI_ARGS[@]}" -- "$@")"
+  printf '%s' "$URLS" | pbcopy
+  printf '%s' "$URLS"
+  exit 0
+fi
+
 SCRIPT_PATH="${UPIC_SCRIPT_PATH:-/Applications/uPic.app/Contents/Resources/upic-upload.sh}"
 if [[ ! -f "$SCRIPT_PATH" ]]; then
   printf 'uPic upload helper not found at %s\n' "$SCRIPT_PATH" &gt;&amp;2
@@ -259,6 +294,8 @@ fi
 ARGS=()
 if [[ -n "${UPIC_SHORTCUT_NAME:-}" ]]; then
   ARGS+=(-s "$UPIC_SHORTCUT_NAME")
+elif [[ -n "${UPIC_DESTINATION:-}" ]]; then
+  ARGS+=(-t "$UPIC_DESTINATION")
 fi
 URLS="$(/bin/bash "$SCRIPT_PATH" "${ARGS[@]}" -- "$@")"
 printf '%s' "$URLS" | pbcopy
@@ -301,7 +338,7 @@ printf '%s' "$URLS"
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Official Alfred workflow for uPic 2.0 on macOS (supports Alfred 5 &amp; 6).
+	<string>Official Alfred workflow for uPic 2.x on macOS (supports Alfred 5 &amp; 6).
 
 Usage:
 - Upload clipboard content via the `upicc` keyword.
@@ -309,7 +346,7 @@ Usage:
 - Re-host a public HTTP/HTTPS URL via the `upicu` keyword.
 - Upload selected files via the Universal Action 'Upload with uPic'.
 
-All keywords are configurable in Configure Workflow. For local file uploads, add the bundled Shortcut in uPic -&gt; Settings -&gt; Integrations.</string>
+All keywords and optional destination name (UPIC_DESTINATION) are configurable in Configure Workflow. Enable Local Service in uPic -&gt; Settings -&gt; Integrations -&gt; AI &amp; CLI for direct uploads and destination targeting, or add the bundled Shortcut in uPic -&gt; Settings -&gt; Integrations -&gt; System Automation.</string>
 	<key>uidata</key>
 	<dict>
 		<key>1A6D8A01-9F31-4C2B-8D11-UPIC00000001</key>
@@ -447,6 +484,27 @@ All keywords are configurable in Configure Workflow. For local file uploads, add
 				<key>default</key>
 				<string></string>
 				<key>placeholder</key>
+				<string>Use uPic default destination</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Optional uPic destination name when using upic CLI or Local Service.</string>
+			<key>label</key>
+			<string>Destination Name</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>UPIC_DESTINATION</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
 				<string>Auto-detect (Upload with uPic / 通过 uPic 上传)</string>
 				<key>required</key>
 				<false/>
@@ -454,9 +512,9 @@ All keywords are configurable in Configure Workflow. For local file uploads, add
 				<true/>
 			</dict>
 			<key>description</key>
-			<string>Optional Apple Shortcut name to target a specific uPic destination.</string>
+			<string>Optional Apple Shortcut name fallback when Local Service is disabled.</string>
 			<key>label</key>
-			<string>Shortcut Name</string>
+			<string>Shortcut Name (Optional)</string>
 			<key>type</key>
 			<string>textfield</string>
 			<key>variable</key>
@@ -485,7 +543,7 @@ All keywords are configurable in Configure Workflow. For local file uploads, add
 		</dict>
 	</array>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>webaddress</key>
 	<string>https://upic.svend.cc</string>
 </dict>

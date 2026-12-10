@@ -11,15 +11,16 @@
 | 命令 | 说明 |
 | --- | --- |
 | **Upload Selected Files** | 一键上传当前访达（Finder）中选中的一个或多个文件，并将返回的链接复制到剪贴板。 |
-| **Upload Files** | 弹出文件选择器上传本机文件，支持临时切换链接格式（`URL` / `Markdown`）或指定不同快捷指令目标。 |
+| **Upload Files** | 弹出文件选择器上传本机文件，支持临时切换链接格式（`URL` / `Markdown`）、按名称指定上传目标或选择备用快捷指令。 |
 | **Upload Clipboard** | 后台静默触发 `upic://upload-clipboard` 上传剪贴板内容。 |
 | **Screenshot & Upload** | 自动收起 Raycast 并触发 `upic://screenshot` 调用你在 uPic 中配置的截图方式。 |
-| **Re-Host Image URL** | 自动读取剪贴板中的 HTTP/HTTPS 链接，可选指定目标图床名称并触发 `upic://upload-url` 转存。 |
+| **Re-Host Image URL** | 自动读取剪贴板中的 HTTP/HTTPS 链接，可选按名称指定上传目标并触发 `upic://upload-url` 转存。 |
 
 ## 使用前提
 
 - macOS 上已安装 **uPic 2.0+**（位于 `/Applications/uPic.app`）。
-- 使用本地文件上传命令前，请在 **uPic → 设置 → 集成** 点击 **「一键添加快捷指令」**。
+- **推荐**：在 **uPic → 设置 → 集成 → AI 与 CLI** 开启 **“启用本地服务”**，开启后直接上传本地文件并支持按名称指定上传目标，无需安装快捷指令。
+- **可选回退**：未开启本地服务时，在 **uPic → 设置 → 集成 → 系统自动化** 点击 **“一键添加快捷指令”**。
 
 ## 安装方式
 

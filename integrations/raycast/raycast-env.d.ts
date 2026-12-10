@@ -8,7 +8,9 @@
 /* eslint-disable @typescript-eslint/ban-types */
 
 type ExtensionPreferences = {
-  /** Apple Shortcut Name - Leave empty to auto-detect “Upload with uPic” or “通过 uPic 上传”. */
+  /** Destination Name - Optional uPic destination name (used directly when upic CLI or Local Service is enabled). */
+  "destinationName"?: string,
+  /** Apple Shortcut Name (Optional Fallback) - Optional fallback when uPic Local Service is disabled. Leave empty to auto-detect. */
   "shortcutName"?: string,
   /** Copied Link Format - Format copied to the clipboard when uploading files. */
   "copyFormat": "url" | "markdown",

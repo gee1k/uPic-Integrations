@@ -1,8 +1,10 @@
 .DS_Store
+.build/
 node_modules/
 dist/
 coverage/
 *.zip
+*.tar.gz
 *.alfredworkflow
 integrations/obsidian/main.js
 integrations/obsidian/data.json

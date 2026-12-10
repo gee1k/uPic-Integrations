@@ -6,6 +6,27 @@ on:
   pull_request:
 
 jobs:
+  cli:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: integrations/cli
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  mcp-npm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/mcp-npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm test
+
   obsidian:
     runs-on: ubuntu-latest
     defaults:

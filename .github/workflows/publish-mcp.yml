@@ -1,0 +1,107 @@
+name: Publish @upic/mcp
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run only (verify and pack without publishing to npm)
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-mcp-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish @upic/mcp
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify npm supports OIDC Trusted Publishing
+        run: |
+          npm --version
+          node -e 'const [maj, min, pat] = require("node:child_process").execSync("npm --version", { encoding: "utf8" }).trim().split(".").map(Number); if (maj < 11 || (maj === 11 && (min < 5 || (min === 5 && pat < 1)))) { throw new Error(`npm >= 11.5.1 required for OIDC Trusted Publishing, got ${maj}.${min}.${pat}`); }'
+
+      - name: Verify package metadata and tag version
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REF_TYPE: ${{ github.ref_type }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile } from 'node:fs/promises';
+          const pkg = JSON.parse(await readFile('integrations/mcp-npm/package.json', 'utf8'));
+          if (pkg.name !== '@upic/mcp') {
+            throw new Error(`Unexpected package name: ${pkg.name}`);
+          }
+          if (pkg.private === true) {
+            throw new Error('integrations/mcp-npm/package.json must not be marked private');
+          }
+          if (pkg.publishConfig?.access !== 'public') {
+            throw new Error('integrations/mcp-npm/package.json must set publishConfig.access to public');
+          }
+          if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) {
+            throw new Error(`Invalid package version: ${pkg.version}`);
+          }
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME?.startsWith('v')) {
+            const tagVersion = process.env.GITHUB_REF_NAME.slice(1);
+            if (tagVersion !== pkg.version) {
+              throw new Error(`Tag ${process.env.GITHUB_REF_NAME} does not match integrations/mcp-npm/package.json version ${pkg.version}`);
+            }
+            console.log(`Verified tag ${process.env.GITHUB_REF_NAME} matches @upic/mcp@${pkg.version}`);
+          } else {
+            console.log(`Manual run for @upic/mcp@${pkg.version} on ${process.env.GITHUB_REF_NAME}`);
+          }
+          JS
+
+      - name: Run @upic/mcp tests
+        working-directory: integrations/mcp-npm
+        run: npm test
+
+      - name: Smoke-test npm pack tarball and executables
+        run: |
+          set -euo pipefail
+          SMOKE_DIR="$(mktemp -d)"
+          trap 'rm -rf "$SMOKE_DIR"' EXIT
+          (cd integrations/mcp-npm && npm pack --pack-destination "$SMOKE_DIR")
+          TARBALL="$(ls "$SMOKE_DIR"/upic-mcp-*.tgz)"
+          TAR_LISTING="$(tar -tvzf "$TARBALL")"
+          grep -Eq '^-..x.*package/bin/upic\.mjs$' <<< "$TAR_LISTING"
+          mkdir -p "$SMOKE_DIR/consumer"
+          cd "$SMOKE_DIR/consumer"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "$TARBALL"
+          npx --no-install upic --version
+          npx --no-install upic-mcp --version
+
+      - name: Publish @upic/mcp (dry run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        working-directory: integrations/mcp-npm
+        run: npm publish --dry-run --access public
+
+      - name: Publish @upic/mcp to npm (OIDC Trusted Publishing)
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) }}
+        working-directory: integrations/mcp-npm
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if npm view "@upic/mcp@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "@upic/mcp@${PKG_VERSION} is already published on npm; skipping duplicate publish."
+            exit 0
+          fi
+          npm publish --provenance --access public

@@ -12,12 +12,13 @@ Upload clipboard images, files, or URLs via the `upicc` keyword. Capture a scree
 
 Upload one or more selected files in Finder via the Universal Action **Upload with uPic**. Uploaded links are copied to your clipboard automatically.
 
-All keywords (`upicc`, `upics`, `upicu`) and optional Apple Shortcut overrides can be customized in **Configure Workflow…**.
+All keywords (`upicc`, `upics`, `upicu`), optional destination targeting (`UPIC_DESTINATION`), and Apple Shortcut fallback overrides can be customized in **Configure Workflow…**.
 
 ## Setup
 
 - Install **uPic 2.0+** in `/Applications/uPic.app`.
-- For local file uploads (**Upload with uPic** Universal Action), add the bundled Shortcut via **uPic → Settings → Integrations**.
+- **Recommended**: Enable **Local Service** in **uPic → Settings → Integrations → AI & CLI** for direct uploads and destination targeting (`UPIC_DESTINATION`) with no Apple Shortcut required.
+- **Optional fallback**: When Local Service is off, add the bundled Shortcut via **uPic → Settings → Integrations → System Automation**.
 
 ## Installation
 

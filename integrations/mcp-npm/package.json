@@ -1,0 +1,44 @@
+{
+  "name": "@upic/mcp",
+  "version": "2.1.0",
+  "description": "Zero-dependency uPic CLI and STDIO MCP bridge for macOS. Auto-discovers uPic's local service and streams arbitrary local files safely.",
+  "type": "module",
+  "bin": {
+    "upic-mcp": "bin/upic.mjs",
+    "upic": "bin/upic.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "README-cn.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "upic",
+    "cli",
+    "mcp",
+    "model-context-protocol",
+    "macos",
+    "image-uploader",
+    "claude-desktop"
+  ],
+  "license": "MIT",
+  "homepage": "https://upic.svend.cc",
+  "bugs": {
+    "url": "https://github.com/gee1k/uPic-Integrations/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gee1k/uPic-Integrations.git",
+    "directory": "integrations/mcp-npm"
+  }
+}

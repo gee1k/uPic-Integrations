@@ -15,6 +15,7 @@ export interface UPicPluginSettings {
   uploadNonImageFiles: boolean;
   deleteLocalAfterUpload: boolean;
   useFilenameAsAlt: boolean;
+  destinationName: string;
   shortcutName: string;
   ignoredDomains: string;
   scriptPath: string;
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: UPicPluginSettings = {
   uploadNonImageFiles: false,
   deleteLocalAfterUpload: false,
   useFilenameAsAlt: false,
+  destinationName: "",
   shortcutName: "",
   ignoredDomains: "",
   scriptPath: "",
@@ -78,6 +80,7 @@ export class UPicSettingTab extends PluginSettingTab {
             const url = await runTestUpload({
               scriptPath: this.plugin.settings.scriptPath,
               shortcutName: this.plugin.settings.shortcutName,
+              destinationName: this.plugin.settings.destinationName,
             });
             new Notice(strings.noticeTestSuccess(url), 6000);
           } catch (err) {
@@ -147,6 +150,19 @@ export class UPicSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName(strings.advancedHeading).setHeading();
 
     new Setting(containerEl)
+      .setName(strings.settingDestinationName)
+      .setDesc(strings.settingDestinationNameDesc)
+      .addText((text) =>
+        text
+          .setPlaceholder(strings.settingDestinationNamePlaceholder)
+          .setValue(this.plugin.settings.destinationName)
+          .onChange(async (value) => {
+            this.plugin.settings.destinationName = value.trim();
+            await this.plugin.saveSettings();
+          })
+      );
+
+    new Setting(containerEl)
       .setName(strings.settingShortcutName)
       .setDesc(strings.settingShortcutNameDesc)
       .addText((text) =>
@@ -202,6 +218,16 @@ export class UPicSettingTab extends PluginSettingTab {
       container.empty();
       if (!status.isMacOS) {
         this.appendStatusLine(container, false, strings.envMacOSOnly);
+        return;
+      }
+      if (status.preferredTransport === "cli" && status.cliPath) {
+        this.appendStatusLine(container, true, strings.envCLIReady(status.cliPath));
+        this.appendStatusLine(container, true, strings.envShortcutOptional);
+        return;
+      }
+      if (status.preferredTransport === "local-service") {
+        this.appendStatusLine(container, true, strings.envLocalServiceReady);
+        this.appendStatusLine(container, true, strings.envShortcutOptional);
         return;
       }
       this.appendStatusLine(

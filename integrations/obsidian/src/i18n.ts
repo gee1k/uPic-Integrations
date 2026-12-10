@@ -4,10 +4,14 @@ export interface UPicStrings {
   settingsTitle: string;
   envHeading: string;
   envMacOSOnly: string;
+  envCLIReady: (path: string) => string;
+  envLocalServiceReady: string;
+  envLocalServiceOptionalHint: string;
   envScriptReady: (path: string) => string;
   envScriptMissing: (path: string) => string;
   envShortcutReady: (name: string) => string;
   envShortcutMissing: (name: string) => string;
+  envShortcutOptional: string;
   btnAddShortcut: string;
   btnRecheck: string;
   btnTestUpload: string;
@@ -30,6 +34,9 @@ export interface UPicStrings {
   settingUseFilenameAsAlt: string;
   settingUseFilenameAsAltDesc: string;
   advancedHeading: string;
+  settingDestinationName: string;
+  settingDestinationNameDesc: string;
+  settingDestinationNamePlaceholder: string;
   settingShortcutName: string;
   settingShortcutNameDesc: string;
   settingShortcutNamePlaceholder: string;
@@ -59,10 +66,14 @@ const ZH_STRINGS: UPicStrings = {
   settingsTitle: "uPic 图片上传",
   envHeading: "环境状态",
   envMacOSOnly: "uPic 插件需要 macOS 环境（当前系统不受支持）。",
+  envCLIReady: (path) => `已优先启用 upic CLI：${path}`,
+  envLocalServiceReady: "已直连 uPic 本地服务（高速通道，无需快捷指令）",
+  envLocalServiceOptionalHint: "未启用 uPic 本地服务；可在 uPic → 设置 → 集成 中开启，或使用下方 Apple 快捷指令。",
   envScriptReady: (path) => `已检测到上传脚本：${path}`,
   envScriptMissing: (path) => `未找到上传脚本（${path}），请先安装 uPic 2.0 或在下方指定脚本路径。`,
   envShortcutReady: (name) => `已检测到快捷指令：“${name}”`,
-  envShortcutMissing: (name) => `未找到快捷指令“${name}”，请点击下方按钮一键添加。`,
+  envShortcutMissing: (name) => `未找到快捷指令“${name}”，请在 uPic → 设置 → 集成 开启本地服务，或点击下方一键添加快捷指令。`,
+  envShortcutOptional: "Apple 快捷指令为可选备用方式（当前已使用 CLI / 本地服务）。",
   btnAddShortcut: "一键添加快捷指令",
   btnRecheck: "刷新检测",
   btnTestUpload: "测试上传",
@@ -85,8 +96,11 @@ const ZH_STRINGS: UPicStrings = {
   settingUseFilenameAsAlt: "使用文件名作为图片说明文字",
   settingUseFilenameAsAltDesc: "开启后插入 ![文件名](链接)，关闭时插入简洁的 ![](链接)。",
   advancedHeading: "高级与当前库配置",
-  settingShortcutName: "指定快捷指令名称",
-  settingShortcutNameDesc: "留空时自动匹配“通过 uPic 上传”或“Upload with uPic”。可在“快捷指令”中复制并固定特定图床，为当前笔记库单独指定目标。",
+  settingDestinationName: "指定上传目标（CLI / 本地服务）",
+  settingDestinationNameDesc: "留空时使用 uPic 默认上传目标。开启 uPic 本地服务后可直接填写目标名称（例如“博客 R2”），无需复制快捷指令。",
+  settingDestinationNamePlaceholder: "留空则使用 uPic 默认目标",
+  settingShortcutName: "指定快捷指令名称（可选回退）",
+  settingShortcutNameDesc: "留空时自动匹配“通过 uPic 上传”或“Upload with uPic”。可在“快捷指令”中复制并固定特定上传目标，为当前笔记库单独指定目标。",
   settingShortcutNamePlaceholder: "留空则自动检测",
   settingIgnoredDomains: "转存网络图片时忽略的域名",
   settingIgnoredDomainsDesc: "每行或用逗号分隔一个域名（例如 r2.svend.cc），运行“转存当前笔记中的网络图片”时会跳过这些域名。",
@@ -120,10 +134,14 @@ const EN_STRINGS: UPicStrings = {
   settingsTitle: "uPic",
   envHeading: "Environment",
   envMacOSOnly: "The uPic plugin requires macOS (unsupported on this platform).",
+  envCLIReady: (path) => `Using upic CLI: ${path}`,
+  envLocalServiceReady: "Connected directly to uPic Local Service (fast path, no Shortcut required)",
+  envLocalServiceOptionalHint: "uPic Local Service is off. Enable it in uPic → Settings → Integrations, or use the optional Apple Shortcut below.",
   envScriptReady: (path) => `Upload helper ready: ${path}`,
   envScriptMissing: (path) => `Upload helper not found (${path}). Install uPic 2.0 or set a custom script path below.`,
   envShortcutReady: (name) => `Apple Shortcut ready: “${name}”`,
-  envShortcutMissing: (name) => `Apple Shortcut “${name}” not found. Click Add shortcut below to install it.`,
+  envShortcutMissing: (name) => `Apple Shortcut “${name}” not found. Enable Local Service in uPic → Settings → Integrations, or click Add shortcut below.`,
+  envShortcutOptional: "Apple Shortcut is optional (currently using CLI / Local Service).",
   btnAddShortcut: "Add shortcut",
   btnRecheck: "Recheck",
   btnTestUpload: "Test upload",
@@ -146,7 +164,10 @@ const EN_STRINGS: UPicStrings = {
   settingUseFilenameAsAlt: "Use filename as image alt text",
   settingUseFilenameAsAltDesc: "Insert ![filename](url) when enabled, or clean ![](url) when disabled.",
   advancedHeading: "Advanced",
-  settingShortcutName: "Shortcut name",
+  settingDestinationName: "Destination name (CLI / Local Service)",
+  settingDestinationNameDesc: "Leave empty to use uPic’s default destination. Enter any destination name directly (for example “Blog R2”) without duplicating Shortcuts.",
+  settingDestinationNamePlaceholder: "Use uPic default destination",
+  settingShortcutName: "Shortcut name (optional fallback)",
   settingShortcutNameDesc: "Leave empty to auto-detect “Upload with uPic” or “通过 uPic 上传”. Duplicate the shortcut to pin a specific destination for this vault.",
   settingShortcutNamePlaceholder: "Auto-detect",
   settingIgnoredDomains: "Ignored domains when re-hosting remote images",

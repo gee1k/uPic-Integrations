@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-WORKFLOW_VERSION = "1.0.0"
+WORKFLOW_VERSION = "1.1.0"
 
 UID_KW_CLIPBOARD = "1A6D8A01-9F31-4C2B-8D11-UPIC00000001"
 UID_ACT_CLIPBOARD = "1A6D8A01-9F31-4C2B-8D11-UPIC00000002"
@@ -21,6 +21,25 @@ UID_NOTIFY_FILES = "1A6D8A01-9F31-4C2B-8D11-UPIC00000009"
 
 FILES_UPLOAD_SCRIPT = r'''#!/bin/bash
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
+
+CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
+LOCAL_ENABLED=0
+if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE"; then
+  LOCAL_ENABLED=1
+fi
+
+if [[ -z "${UPIC_SHORTCUT_NAME:-}" && "$LOCAL_ENABLED" -eq 1 ]] && command -v upic >/dev/null 2>&1; then
+  CLI_ARGS=(upload --format url)
+  if [[ -n "${UPIC_DESTINATION:-}" ]]; then
+    CLI_ARGS+=(--target "$UPIC_DESTINATION")
+  fi
+  URLS="$(upic "${CLI_ARGS[@]}" -- "$@")"
+  printf '%s' "$URLS" | pbcopy
+  printf '%s' "$URLS"
+  exit 0
+fi
+
 SCRIPT_PATH="${UPIC_SCRIPT_PATH:-/Applications/uPic.app/Contents/Resources/upic-upload.sh}"
 if [[ ! -f "$SCRIPT_PATH" ]]; then
   printf 'uPic upload helper not found at %s\n' "$SCRIPT_PATH" >&2
@@ -29,6 +48,8 @@ fi
 ARGS=()
 if [[ -n "${UPIC_SHORTCUT_NAME:-}" ]]; then
   ARGS+=(-s "$UPIC_SHORTCUT_NAME")
+elif [[ -n "${UPIC_DESTINATION:-}" ]]; then
+  ARGS+=(-t "$UPIC_DESTINATION")
 fi
 URLS="$(/bin/bash "$SCRIPT_PATH" "${ARGS[@]}" -- "$@")"
 printf '%s' "$URLS" | pbcopy
@@ -37,12 +58,28 @@ printf '%s' "$URLS"
 
 REMOTE_UPLOAD_SCRIPT = r'''#!/bin/bash
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH"
+
+CONN_FILE="$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"
+if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" && command -v upic >/dev/null 2>&1; then
+  CLI_ARGS=(rehost --format url --copy)
+  if [[ -n "${UPIC_DESTINATION:-}" ]]; then
+    CLI_ARGS+=(--target "$UPIC_DESTINATION")
+  fi
+  upic "${CLI_ARGS[@]}" "$1"
+  exit 0
+fi
+
 SCRIPT_PATH="${UPIC_SCRIPT_PATH:-/Applications/uPic.app/Contents/Resources/upic-upload.sh}"
 if [[ ! -f "$SCRIPT_PATH" ]]; then
   printf 'uPic upload helper not found at %s\n' "$SCRIPT_PATH" >&2
   exit 1
 fi
-/bin/bash "$SCRIPT_PATH" --remote-url "$1"
+ARGS=(--remote-url "$1")
+if [[ -n "${UPIC_DESTINATION:-}" ]]; then
+  ARGS+=(--target "$UPIC_DESTINATION")
+fi
+/bin/bash "$SCRIPT_PATH" "${ARGS[@]}"
 '''
 
 
@@ -55,13 +92,15 @@ def build_info_plist() -> dict:
         "disabled": False,
         "name": "uPic",
         "readme": (
-            "Official Alfred workflow for uPic 2.0 on macOS (supports Alfred 5 & 6).\n\n"
+            "Official Alfred workflow for uPic 2.x on macOS (supports Alfred 5 & 6).\n\n"
             "Usage:\n"
             "- Upload clipboard content via the `upicc` keyword.\n"
             "- Capture a screenshot and upload via the `upics` keyword.\n"
             "- Re-host a public HTTP/HTTPS URL via the `upicu` keyword.\n"
             "- Upload selected files via the Universal Action 'Upload with uPic'.\n\n"
-            "All keywords are configurable in Configure Workflow. For local file uploads, add the bundled Shortcut in uPic -> Settings -> Integrations."
+            "All keywords and optional destination name (UPIC_DESTINATION) are configurable in Configure Workflow. "
+            "Enable Local Service in uPic -> Settings -> Integrations -> AI & CLI for direct uploads and destination targeting, "
+            "or add the bundled Shortcut in uPic -> Settings -> Integrations -> System Automation."
         ),
         "version": WORKFLOW_VERSION,
         "webaddress": "https://upic.svend.cc",
@@ -105,12 +144,24 @@ def build_info_plist() -> dict:
             {
                 "config": {
                     "default": "",
+                    "placeholder": "Use uPic default destination",
+                    "required": False,
+                    "trim": True,
+                },
+                "description": "Optional uPic destination name when using upic CLI or Local Service.",
+                "label": "Destination Name",
+                "type": "textfield",
+                "variable": "UPIC_DESTINATION",
+            },
+            {
+                "config": {
+                    "default": "",
                     "placeholder": "Auto-detect (Upload with uPic / 通过 uPic 上传)",
                     "required": False,
                     "trim": True,
                 },
-                "description": "Optional Apple Shortcut name to target a specific uPic destination.",
-                "label": "Shortcut Name",
+                "description": "Optional Apple Shortcut name fallback when Local Service is disabled.",
+                "label": "Shortcut Name (Optional)",
                 "type": "textfield",
                 "variable": "UPIC_SHORTCUT_NAME",
             },

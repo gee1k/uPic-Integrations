@@ -13,12 +13,13 @@
 - 输入关键词 `upicu <链接>`：下载并转存公开 HTTP/HTTPS 链接。
 - 文件 Universal Action **Upload with uPic**：多选访达文件一键上传，自动复制链接并弹出系统通知。
 
-所有关键词（`upicc`、`upics`、`upicu`）与自定义快捷指令均可在 Alfred 的 **Configure Workflow…** 面板中自由修改。
+所有关键词（`upicc`、`upics`、`upicu`）、可选目标名称（`UPIC_DESTINATION`）与自定义快捷指令均可在 Alfred 的 **Configure Workflow…** 面板中自由修改。
 
 ## 使用前提
 
 - 已安装 **uPic 2.0+**（位于 `/Applications/uPic.app`）。
-- 使用文件动作上传本地文件前，请在 **uPic → 设置 → 集成** 点击 **「一键添加快捷指令」**。
+- **推荐**：在 **uPic → 设置 → 集成 → AI 与 CLI** 开启 **“启用本地服务”**，开启后文件动作与网络转存自动优先走本地服务直连，并支持通过 `UPIC_DESTINATION` 按名称指定上传目标，无需快捷指令。
+- **可选回退**：未开启本地服务时，在 **uPic → 设置 → 集成 → 系统自动化** 点击 **“一键添加快捷指令”**。
 
 ## 安装方式
 

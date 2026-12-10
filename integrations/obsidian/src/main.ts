@@ -192,6 +192,7 @@ export default class UPicPlugin extends Plugin {
     return {
       scriptPath: this.settings.scriptPath,
       shortcutName: this.settings.shortcutName,
+      destinationName: this.settings.destinationName,
     };
   }
 

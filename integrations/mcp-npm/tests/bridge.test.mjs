@@ -68,7 +68,8 @@ test("stdio bridge forwards MCP and streams upload_files preserving partial resu
   const descriptor = path.join(tempDir, "connection.json");
   const goodFile = path.join(tempDir, "hero.png");
   const secretFile = path.join(tempDir, ".env");
-  fs.writeFileSync(goodFile, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+  const payload = Buffer.alloc(256 * 1024, 0x42);
+  fs.writeFileSync(goodFile, payload);
   fs.writeFileSync(secretFile, "API_KEY=secret");
   fs.writeFileSync(descriptor, JSON.stringify({ enabled: true, host: "127.0.0.1", port, token }));
 
@@ -92,6 +93,7 @@ test("stdio bridge forwards MCP and streams upload_files preserving partial resu
     assert.equal(upload.result.structuredContent.succeededCount, 1);
     assert.equal(upload.result.structuredContent.failedCount, 1);
     assert.equal(upload.result.structuredContent.items[0].url, "https://cdn.example.invalid/hero.png");
+    assert.equal(upload.result.structuredContent.items[0].uploadedByteCount, payload.length);
     assert.equal(upload.result.structuredContent.items[1].errorCode, "SENSITIVE_PATH_BLOCKED");
 
     const cliUpload = await runCLI(["upload", goodFile, "--format", "url"], {
@@ -160,7 +162,7 @@ test("bin entrypoint serves STDIO MCP when invoked as upic-mcp and CLI help when
   try {
     const ver = await runProc(upicLink, ["--version"]);
     assert.equal(ver.code, 0);
-    assert.match(ver.stdout, /upic 2\.1\.2/);
+    assert.match(ver.stdout, /upic 2\.1\.3/);
 
     const help = await runProc(upicLink, []);
     assert.equal(help.code, 0);

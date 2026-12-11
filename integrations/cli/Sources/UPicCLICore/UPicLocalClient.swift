@@ -110,9 +110,13 @@ public struct UPicLocalClient: Sendable {
             throw UPicCLIError.fileError("Path is a directory, not a regular file: \(path)")
         }
 
-        let fileData: Data
+        guard FileManager.default.isReadableFile(atPath: resolvedURL.path) else {
+            throw UPicCLIError.fileError("Failed to read file “\(path)”: permission denied.")
+        }
+        let fileSize: NSNumber?
         do {
-            fileData = try Data(contentsOf: resolvedURL)
+            let attrs = try FileManager.default.attributesOfItem(atPath: resolvedURL.path)
+            fileSize = attrs[.size] as? NSNumber
         } catch {
             throw UPicCLIError.fileError("Failed to read file “\(path)”: \(error.localizedDescription)")
         }
@@ -123,6 +127,9 @@ public struct UPicLocalClient: Sendable {
         req.timeoutInterval = 300
         req.setValue("Bearer \(conn.token)", forHTTPHeaderField: "Authorization")
         req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+        if let fileSize {
+            req.setValue(fileSize.stringValue, forHTTPHeaderField: "Content-Length")
+        }
         req.setValue(clientName, forHTTPHeaderField: "X-UPic-Client")
         req.setValue(percentEncodeHeader(fileURL.lastPathComponent), forHTTPHeaderField: "X-UPic-Filename")
         req.setValue(percentEncodeHeader(fileURL.path), forHTTPHeaderField: "X-UPic-Source-Path")
@@ -139,9 +146,8 @@ public struct UPicLocalClient: Sendable {
         if allowSensitive {
             req.setValue("true", forHTTPHeaderField: "X-UPic-Allow-Sensitive")
         }
-        req.httpBody = fileData
 
-        let (data, resp) = try await session.data(for: req)
+        let (data, resp) = try await session.upload(for: req, fromFile: resolvedURL)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         return (code, data)
     }

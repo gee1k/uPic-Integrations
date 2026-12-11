@@ -8,9 +8,9 @@
 /* eslint-disable @typescript-eslint/ban-types */
 
 type ExtensionPreferences = {
-  /** Destination Name - Optional uPic destination name (used directly when upic CLI or Local Service is enabled). */
+  /** Destination Name - Optional uPic destination name used when upic CLI or Local Service is enabled (ignored when Apple Shortcut Override is set). */
   "destinationName"?: string,
-  /** Apple Shortcut Name (Optional Fallback) - Optional fallback when uPic Local Service is disabled. Leave empty to auto-detect. */
+  /** Apple Shortcut Override - Optional Apple Shortcut name. When set, uploads run through this Shortcut instead of upic CLI / Local Service and ignore Destination Name. Leave empty to use CLI / Local Service (with automatic Shortcut fallback when Local Service is off). */
   "shortcutName"?: string,
   /** Copied Link Format - Format copied to the clipboard when uploading files. */
   "copyFormat": "url" | "markdown",

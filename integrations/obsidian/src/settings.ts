@@ -35,6 +35,7 @@ export const DEFAULT_SETTINGS: UPicPluginSettings = {
 
 export class UPicSettingTab extends PluginSettingTab {
   plugin: UPicPlugin;
+  private envCheckSeq = 0;
 
   constructor(app: App, plugin: UPicPlugin) {
     super(app, plugin);
@@ -209,12 +210,14 @@ export class UPicSettingTab extends PluginSettingTab {
 
   private renderEnvironmentStatus(container: HTMLElement): void {
     const strings = t();
+    const seq = ++this.envCheckSeq;
     container.empty();
     void detectUPicEnvironment({
       scriptPath: this.plugin.settings.scriptPath,
       shortcutName: this.plugin.settings.shortcutName,
       isChinese: isChineseLocale(),
     }).then((status: UPicEnvironmentStatus) => {
+      if (seq !== this.envCheckSeq) return;
       container.empty();
       if (!status.isMacOS) {
         this.appendStatusLine(container, false, strings.envMacOSOnly);

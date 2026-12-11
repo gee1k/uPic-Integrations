@@ -209,8 +209,10 @@ LOCAL_ENABLED=0
 for CONN_FILE in \
   "$HOME/.config/upic/connection.json" \
   "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
-  if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2&gt;/dev/null; then
-    LOCAL_ENABLED=1
+  if [[ -r "$CONN_FILE" ]]; then
+    if grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2&gt;/dev/null; then
+      LOCAL_ENABLED=1
+    fi
     break
   fi
 done
@@ -281,8 +283,10 @@ LOCAL_ENABLED=0
 for CONN_FILE in \
   "$HOME/.config/upic/connection.json" \
   "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
-  if [[ -r "$CONN_FILE" ]] &amp;&amp; grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2&gt;/dev/null; then
-    LOCAL_ENABLED=1
+  if [[ -r "$CONN_FILE" ]]; then
+    if grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2&gt;/dev/null; then
+      LOCAL_ENABLED=1
+    fi
     break
   fi
 done
@@ -503,7 +507,7 @@ All keywords and optional destination name (UPIC_DESTINATION) are configurable i
 				<true/>
 			</dict>
 			<key>description</key>
-			<string>Optional uPic destination name when using upic CLI or Local Service.</string>
+			<string>Optional uPic destination name when using upic CLI or Local Service (ignored when Apple Shortcut Override is set).</string>
 			<key>label</key>
 			<string>Destination Name</string>
 			<key>type</key>
@@ -517,16 +521,16 @@ All keywords and optional destination name (UPIC_DESTINATION) are configurable i
 				<key>default</key>
 				<string></string>
 				<key>placeholder</key>
-				<string>Auto-detect (Upload with uPic / 通过 uPic 上传)</string>
+				<string>Leave empty for CLI / Local Service</string>
 				<key>required</key>
 				<false/>
 				<key>trim</key>
 				<true/>
 			</dict>
 			<key>description</key>
-			<string>Optional Apple Shortcut name fallback when Local Service is disabled.</string>
+			<string>Optional Apple Shortcut name. When set, file uploads run through this Shortcut instead of upic CLI / Local Service and ignore Destination Name. Leave empty for CLI / Local Service (with automatic Shortcut fallback when Local Service is off).</string>
 			<key>label</key>
-			<string>Shortcut Name (Optional)</string>
+			<string>Apple Shortcut Override</string>
 			<key>type</key>
 			<string>textfield</string>
 			<key>variable</key>
@@ -555,7 +559,7 @@ All keywords and optional destination name (UPIC_DESTINATION) are configurable i
 		</dict>
 	</array>
 	<key>version</key>
-	<string>1.1.1</string>
+	<string>1.1.2</string>
 	<key>webaddress</key>
 	<string>https://upic.svend.cc</string>
 </dict>

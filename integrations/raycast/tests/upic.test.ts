@@ -37,6 +37,8 @@ describe("raycast uPic helpers", () => {
 
   it("uploads directly via local service when enabled without Shortcuts", async () => {
     const token = "upic_raycast_test_token";
+    let receivedLength = 0;
+    let receivedHeaderLength: string | undefined;
     const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && req.url === "/v1/health") {
         res.writeHead(200, { "Content-Type": "application/json" });
@@ -44,8 +46,9 @@ describe("raycast uPic helpers", () => {
         return;
       }
       if (req.method === "POST" && req.url === "/v1/upload" && req.headers.authorization === `Bearer ${token}`) {
-        for await (const _ of req) {
-          // drain body
+        receivedHeaderLength = req.headers["content-length"];
+        for await (const chunk of req) {
+          receivedLength += (chunk as Buffer).length;
         }
         const filename = decodeURIComponent(String(req.headers["x-upic-filename"] || "a.png"));
         const dest = decodeURIComponent(String(req.headers["x-upic-destination"] || ""));
@@ -70,7 +73,8 @@ describe("raycast uPic helpers", () => {
     try {
       const connFile = path.join(tmp, "connection.json");
       const img = path.join(tmp, "demo.png");
-      fs.writeFileSync(img, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+      const payload = Buffer.alloc(256 * 1024, 0xab);
+      fs.writeFileSync(img, payload);
       fs.writeFileSync(connFile, JSON.stringify({ enabled: true, host: "127.0.0.1", port, token }));
       const urls = await uploadFilesWithUPic([img], {
         destinationName: "Blog",
@@ -78,6 +82,49 @@ describe("raycast uPic helpers", () => {
         cliPath: null,
       });
       expect(urls).toEqual(["https://r2.example.invalid/Blog/demo.png"]);
+      expect(receivedLength).toBe(payload.length);
+      expect(receivedHeaderLength).toBe(String(payload.length));
+    } finally {
+      server.close();
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects promptly when local service interrupts the response mid-stream", async () => {
+    const token = "upic_raycast_abort_token";
+    const server = http.createServer(async (req, res) => {
+      if (req.method === "GET" && req.url === "/v1/health") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+        return;
+      }
+      if (req.method === "POST" && req.url === "/v1/upload" && req.headers.authorization === `Bearer ${token}`) {
+        for await (const _ of req) {
+          // drain body
+        }
+        res.writeHead(200, { "Content-Type": "application/json", "Content-Length": "100" });
+        res.write('{"ok":');
+        res.socket?.destroy();
+        return;
+      }
+      res.writeHead(401);
+      res.end();
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const addr = server.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "raycast-upic-abort-"));
+    try {
+      const connFile = path.join(tmp, "connection.json");
+      const img = path.join(tmp, "demo.png");
+      fs.writeFileSync(img, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+      fs.writeFileSync(connFile, JSON.stringify({ enabled: true, host: "127.0.0.1", port, token }));
+      await expect(
+        uploadFilesWithUPic([img], {
+          connectionFilePath: connFile,
+          cliPath: null,
+        }),
+      ).rejects.toThrow();
     } finally {
       server.close();
       fs.rmSync(tmp, { recursive: true, force: true });

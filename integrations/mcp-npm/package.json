@@ -1,6 +1,6 @@
 {
   "name": "@upic/mcp",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "Zero-dependency uPic CLI and STDIO MCP bridge for macOS. Auto-discovers uPic's local service and streams arbitrary local files safely.",
   "type": "module",
   "bin": {

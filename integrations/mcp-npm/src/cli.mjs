@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { spawnSync } from "node:child_process";
 import {
   createStdioBridge,
@@ -10,7 +11,7 @@ import {
   sensitivePathReason,
 } from "./bridge.mjs";
 
-const VERSION = "2.1.2";
+const VERSION = "2.1.3";
 
 function normalizeFormat(raw) {
   switch (String(raw || "").toLowerCase()) {
@@ -228,7 +229,7 @@ export async function runCLI(
       }
 
       let realPath;
-      let bytes;
+      let fileSize;
       try {
         realPath = fs.realpathSync(absPath);
         if (!allowSensitive) {
@@ -241,7 +242,8 @@ export async function runCLI(
         }
         const stat = fs.statSync(realPath);
         if (!stat.isFile()) throw new Error("Path is not a regular file.");
-        bytes = fs.readFileSync(realPath);
+        fs.accessSync(realPath, fs.constants.R_OK);
+        fileSize = stat.size;
       } catch (err) {
         items.push({ input: rawPath, filename, status: "failed", errorCode: "FILE_ERROR", errorMessage: err.message });
         errors.push(`${rawPath}: ${err.message}`);
@@ -251,6 +253,7 @@ export async function runCLI(
       const headers = {
         Authorization: `Bearer ${conn.token}`,
         "Content-Type": "application/octet-stream",
+        "Content-Length": String(fileSize),
         "X-UPic-Client": "upic-cli-npm",
         "X-UPic-Filename": encodeURIComponent(filename),
         "X-UPic-Source-Path": encodeURIComponent(absPath),
@@ -260,8 +263,14 @@ export async function runCLI(
       if (template) headers["X-UPic-Template"] = encodeURIComponent(template);
       if (allowSensitive) headers["X-UPic-Allow-Sensitive"] = "true";
 
+      const fileStream = fileSize > 0 ? fs.createReadStream(realPath) : null;
       try {
-        const res = await fetchImpl(`${conn.baseURL}/v1/upload`, { method: "POST", headers, body: bytes });
+        const res = await fetchImpl(`${conn.baseURL}/v1/upload`, {
+          method: "POST",
+          headers,
+          body: fileStream ? Readable.toWeb(fileStream) : new Uint8Array(0),
+          ...(fileStream ? { duplex: "half" } : {}),
+        });
         const envelope = await res.json().catch(() => ({}));
         const result = envelope.result || {};
         if (res.ok && Array.isArray(result.items) && result.items.length > 0) {
@@ -283,6 +292,10 @@ export async function runCLI(
       } catch (err) {
         items.push({ input: rawPath, filename, status: "failed", errorCode: "UPLOAD_FAILED", errorMessage: err.message });
         errors.push(`${rawPath}: ${err.message}`);
+      } finally {
+        if (fileStream && !fileStream.destroyed) {
+          fileStream.destroy();
+        }
       }
     }
 

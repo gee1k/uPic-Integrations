@@ -165,7 +165,8 @@ struct UPicCLITests {
         // 2. `upic upload` with mixed valid + missing + sensitive file preserves partial success!
         let goodFile = tempDir.appendingPathComponent("diagram.png")
         let envFile = tempDir.appendingPathComponent(".env")
-        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: goodFile)
+        let payload = Data(repeating: 0x5A, count: 256 * 1024)
+        try payload.write(to: goodFile)
         try Data("SECRET=1".utf8).write(to: envFile)
 
         let uploadOut = await UPicCLIApp.run(
@@ -174,6 +175,7 @@ struct UPicCLITests {
         )
         #expect(uploadOut.exitCode == 2) // partial failure exit code
         #expect(uploadOut.stdout.contains("![diagram.png]"))
+        #expect(uploadOut.stdout.contains("\"uploadedByteCount\" : \(payload.count)"))
         #expect(uploadOut.stdout.contains("Blocked sensitive credential file"))
 
         // 3. Stdio MCP bridge handles `initialize` forwarding AND local file streaming for `upload_files`!

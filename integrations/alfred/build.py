@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-WORKFLOW_VERSION = "1.1.1"
+WORKFLOW_VERSION = "1.1.2"
 
 UID_KW_CLIPBOARD = "1A6D8A01-9F31-4C2B-8D11-UPIC00000001"
 UID_ACT_CLIPBOARD = "1A6D8A01-9F31-4C2B-8D11-UPIC00000002"
@@ -27,8 +27,10 @@ LOCAL_ENABLED=0
 for CONN_FILE in \
   "$HOME/.config/upic/connection.json" \
   "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
-  if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2>/dev/null; then
-    LOCAL_ENABLED=1
+  if [[ -r "$CONN_FILE" ]]; then
+    if grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2>/dev/null; then
+      LOCAL_ENABLED=1
+    fi
     break
   fi
 done
@@ -68,8 +70,10 @@ LOCAL_ENABLED=0
 for CONN_FILE in \
   "$HOME/.config/upic/connection.json" \
   "$HOME/Library/Group Containers/group.svend.uPic/Automation/connection.json"; do
-  if [[ -r "$CONN_FILE" ]] && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2>/dev/null; then
-    LOCAL_ENABLED=1
+  if [[ -r "$CONN_FILE" ]]; then
+    if grep -q '"enabled"[[:space:]]*:[[:space:]]*true' "$CONN_FILE" 2>/dev/null; then
+      LOCAL_ENABLED=1
+    fi
     break
   fi
 done
@@ -160,7 +164,7 @@ def build_info_plist() -> dict:
                     "required": False,
                     "trim": True,
                 },
-                "description": "Optional uPic destination name when using upic CLI or Local Service.",
+                "description": "Optional uPic destination name when using upic CLI or Local Service (ignored when Apple Shortcut Override is set).",
                 "label": "Destination Name",
                 "type": "textfield",
                 "variable": "UPIC_DESTINATION",
@@ -168,12 +172,12 @@ def build_info_plist() -> dict:
             {
                 "config": {
                     "default": "",
-                    "placeholder": "Auto-detect (Upload with uPic / 通过 uPic 上传)",
+                    "placeholder": "Leave empty for CLI / Local Service",
                     "required": False,
                     "trim": True,
                 },
-                "description": "Optional Apple Shortcut name fallback when Local Service is disabled.",
-                "label": "Shortcut Name (Optional)",
+                "description": "Optional Apple Shortcut name. When set, file uploads run through this Shortcut instead of upic CLI / Local Service and ignore Destination Name. Leave empty for CLI / Local Service (with automatic Shortcut fallback when Local Service is off).",
+                "label": "Apple Shortcut Override",
                 "type": "textfield",
                 "variable": "UPIC_SHORTCUT_NAME",
             },

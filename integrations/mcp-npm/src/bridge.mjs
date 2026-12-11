@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { spawnSync } from "node:child_process";
 import readline from "node:readline";
 
@@ -237,7 +238,7 @@ export function createStdioBridge({
       }
 
       let realPath;
-      let fileBytes;
+      let fileSize;
       try {
         realPath = fs.realpathSync(absPath);
         const realBlocked = sensitivePathReason(realPath);
@@ -251,7 +252,8 @@ export function createStdioBridge({
         if (!stat.isFile()) {
           throw new Error("Path is not a regular file.");
         }
-        fileBytes = fs.readFileSync(realPath);
+        fs.accessSync(realPath, fs.constants.R_OK);
+        fileSize = stat.size;
       } catch (err) {
         failedCount++;
         items.push({ input: rawPath, filename, status: "failed", errorCode: "FILE_ERROR", errorMessage: err.message });
@@ -262,6 +264,7 @@ export function createStdioBridge({
       const headers = {
         Authorization: `Bearer ${conn.token}`,
         "Content-Type": "application/octet-stream",
+        "Content-Length": String(fileSize),
         "X-UPic-Client": "upic-mcp-npm",
         "X-UPic-Filename": encodeURIComponent(filename),
         "X-UPic-Source-Path": encodeURIComponent(absPath),
@@ -270,11 +273,13 @@ export function createStdioBridge({
       if (destination) headers["X-UPic-Destination"] = encodeURIComponent(destination);
       if (template) headers["X-UPic-Template"] = encodeURIComponent(template);
 
+      const fileStream = fileSize > 0 ? fs.createReadStream(realPath) : null;
       try {
         const res = await fetchImpl(`${conn.baseURL}/v1/upload`, {
           method: "POST",
           headers,
-          body: fileBytes
+          body: fileStream ? Readable.toWeb(fileStream) : new Uint8Array(0),
+          ...(fileStream ? { duplex: "half" } : {})
         });
         const envelope = await res.json().catch(() => ({}));
         const result = envelope.result || {};
@@ -302,6 +307,10 @@ export function createStdioBridge({
         failedCount++;
         items.push({ input: rawPath, filename, status: "failed", errorCode: "UPLOAD_FAILED", errorMessage: err.message });
         lines.push(`${filename}: FAILED ${err.message}`);
+      } finally {
+        if (fileStream && !fileStream.destroyed) {
+          fileStream.destroy();
+        }
       }
     }
 

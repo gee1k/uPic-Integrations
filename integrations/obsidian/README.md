@@ -16,7 +16,7 @@ Official Obsidian desktop plugin for **[uPic](https://upic.svend.cc)** on macOS.
 - **Batch upload local images**: Convert all local Markdown (`![](path)`) and Wiki-link (`![[image.png|320]]`) images in the active note to cloud URLs while preserving Obsidian image sizing and ignoring code blocks.
 - **Re-host remote images**: Download and re-upload external image URLs in the active note to your own storage, with a configurable ignored-domains list.
 - **Context menus**: Right-click any file in File Explorer to upload and copy its URL, or right-click a local image link in the editor to upload it in place.
-- **Per-vault destination override**: Target a specific uPic destination by name (with Local Service) or assign a dedicated Apple Shortcut per vault.
+- **Per-vault destination override**: Target a specific uPic destination by name (with CLI / Local Service), or set **Apple Shortcut override** to force uploads through a dedicated Shortcut for that vault.
 
 ## Requirements
 

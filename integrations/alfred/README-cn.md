@@ -13,7 +13,7 @@
 - 输入关键词 `upicu <链接>`：下载并转存公开 HTTP/HTTPS 链接。
 - 文件 Universal Action **Upload with uPic**：多选访达文件一键上传，自动复制链接并弹出系统通知。
 
-所有关键词（`upicc`、`upics`、`upicu`）、可选目标名称（`UPIC_DESTINATION`）与自定义快捷指令均可在 Alfred 的 **Configure Workflow…** 面板中自由修改。
+所有关键词（`upicc`、`upics`、`upicu`）、可选目标名称（`UPIC_DESTINATION`）与可选快捷指令覆盖（`UPIC_SHORTCUT_NAME`，填写后文件上传将强制走该快捷指令并忽略 `UPIC_DESTINATION`）均可在 Alfred 的 **Configure Workflow…** 面板中自由修改。
 
 ## 使用前提
 
